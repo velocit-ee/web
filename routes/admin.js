@@ -27,6 +27,12 @@ router.get('/', async (_req, res) => {
            no signups yet
          </td></tr>`;
 
+    setAdminHeaders(res);
+    res.setHeader(
+      'Content-Security-Policy',
+      "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; " +
+      "base-uri 'none'; form-action 'self'"
+    );
     res.send(renderPage({ total, tableRows }));
   } catch (err) {
     console.error('[admin]', err.message);
@@ -40,6 +46,7 @@ router.get('/export.csv', async (_req, res) => {
     const { rows } = await pool.query(
       'SELECT email, created_at, source FROM waitlist ORDER BY created_at ASC'
     );
+    setAdminHeaders(res);
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', 'attachment; filename="velocitee-waitlist.csv"');
     res.write('email,created_at,source\n');
@@ -56,16 +63,37 @@ router.get('/export.csv', async (_req, res) => {
 });
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
+
+// Every /admin response body is subscriber data. The global Helmet policy is
+// tuned for the public marketing site, so these responses set their own: keep
+// them out of every cache, out of frames, and unsniffable. Mirrors the headers
+// the Worker deployment sends from handleAdmin/handleAdminExport.
+function setAdminHeaders(res) {
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+}
+
 function escapeHtml(str) {
   return String(str)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
+// RFC-4180 quoting plus spreadsheet formula neutralisation.
+//
+// Quoting alone is not enough: Excel, LibreOffice and Sheets treat a cell
+// beginning with = + - @ (or a leading tab/CR) as a formula even when it
+// arrived inside quotes. The 'source' column is built from the Origin/Referer
+// header, which the submitter controls, so an attacker can plant
+// =HYPERLINK(...) or a DDE payload that fires when an admin opens the export.
+// Prefixing a single quote makes the spreadsheet treat the cell as literal text.
 function csvEscape(val) {
-  const s = String(val);
+  let s = String(val ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
   if (/[,"\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
   return s;
 }
@@ -188,3 +216,6 @@ function renderPage({ total, tableRows }) {
 }
 
 module.exports = router;
+// Pure helpers, exported for the unit tests in test/.
+module.exports.escapeHtml = escapeHtml;
+module.exports.csvEscape = csvEscape;

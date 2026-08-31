@@ -1,106 +1,72 @@
 /** @type {import('tailwindcss').Config} */
 //
-// velocit.ee design tokens — sourced from the redesign brief
-// (palette: charcoal + blue + green; fonts: JetBrains Mono + Space Grotesk).
-// Old brown accents intentionally dropped.
+// Velocitee design tokens.
+//
+// The previous system was a dark "terminal" aesthetic: near-black charcoal,
+// three simultaneous neon accents, LED pulse animations and a canvas hero.
+// It read as a product launch page rather than as an infrastructure project,
+// which is the opposite of the signal a pre-1.0 open-source tool wants to
+// send.
+//
+// This one is modelled on how established infrastructure projects present
+// themselves — light page, dark chrome, one accent, dense information. Colour
+// carries meaning here: the accent marks actions, and the status colours mean
+// exactly what they say. Nothing is tinted for decoration.
+//
+// Every token has a dark-mode counterpart defined in global.css; the values
+// below are the light-mode source of truth mirrored as CSS custom properties.
 export default {
   content: ["./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}"],
   theme: {
     extend: {
       colors: {
-        // Backgrounds — pure near-black charcoal, no green tint anywhere
-        bg:        "#0d0d10",
-        surface:   "#141418",
-        surface2:  "#1c1c22",
-        surface3:  "#222228",
+        // Surfaces. `page` is the default, `raised` bands alternating
+        // sections, `sunken` is for code and terminal output.
+        page:      "var(--v-page)",
+        raised:    "var(--v-raised)",
+        sunken:    "var(--v-sunken)",
+        ink:       "var(--v-ink)",       // header/footer chrome
+        "ink-2":   "var(--v-ink-2)",
 
-        // Borders
-        border:    "#2a2a35",
-        "border-hi": "#383848",
+        line:      "var(--v-line)",
+        "line-hi": "var(--v-line-hi)",
 
-        // Text
-        cream:     "#e8eaf0",
-        text:      "#c8cdd8",
-        muted:     "#6b7280",
-        dim:       "#3d4149",
+        heading:   "var(--v-heading)",
+        body:      "var(--v-body)",
+        muted:     "var(--v-muted)",
+        faint:     "var(--v-faint)",
 
-        // Blue — primary accent, CTAs, active states, data streams
-        blue:      "#3b82f6",
-        "blue-hi": "#60a5fa",
-        "blue-lo": "#1d4ed8",
-        "blue-dim":"rgba(59,130,246,0.12)",
+        // One accent. Deep teal reads as infrastructure rather than SaaS, and
+        // is far enough from the default framework blue to not look templated.
+        accent:    "var(--v-accent)",
+        "accent-hi": "var(--v-accent-hi)",
+        "accent-lo": "var(--v-accent-lo)",
+        "accent-wash": "var(--v-accent-wash)",
 
-        // Green — success, verification pass, .ee domain, go signals
-        green:     "#22c55e",
-        "green-hi":"#4ade80",
-        "green-lo":"#16a34a",
-        "green-dim":"rgba(34,197,94,0.08)",
-
-        // Cyan — info, secondary data signals
-        cyan:      "#22d3ee",
-
-        // Status colors (mac traffic lights, status bar)
-        ok:        "#4ade80",
-        warn:      "#febc2e",
-        crit:      "#ff5f57",
+        // Status. Used for engine maturity and check results, nothing else.
+        alpha:     "var(--v-alpha)",
+        "alpha-wash": "var(--v-alpha-wash)",
+        ok:        "var(--v-ok)",
+        "ok-wash": "var(--v-ok-wash)",
+        crit:      "var(--v-crit)",
+        planned:   "var(--v-planned)",
       },
       fontFamily: {
-        // Mono = JetBrains Mono for terminal/log content, status bars, labels
-        mono: ['"JetBrains Mono"', "ui-monospace", "monospace"],
-        // Sans = Space Grotesk for headings, body prose, navigation, buttons
-        sans: ['"Space Grotesk"', "ui-sans-serif", "system-ui", "sans-serif"],
-        log:  ['"JetBrains Mono"', "ui-monospace", "monospace"],
-      },
-      letterSpacing: {
-        tightest: "-0.045em",
+        // IBM Plex: a workhorse pair with a real mono sibling. The previous
+        // Space Grotesk is a display face — good for a brand, wrong for a page
+        // that is mostly tables, config keys and command lines.
+        sans: ['"IBM Plex Sans"', "ui-sans-serif", "system-ui", "sans-serif"],
+        mono: ['"IBM Plex Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
       },
       maxWidth: {
-        wrap: "1100px",
-        prose: "68ch",
+        wrap:  "1160px",
+        prose: "72ch",
       },
-      keyframes: {
-        cursor: {
-          "0%":   { opacity: "1" },
-          "50%":  { opacity: "0" },
-          "100%": { opacity: "1" },
-        },
-        lbar: {
-          "0%, 100%": { opacity: "0.4", transform: "scaleX(0.6)" },
-          "50%":      { opacity: "1",   transform: "scaleX(1)"   },
-        },
-        led: {
-          "0%, 100%": { opacity: "0.3" },
-          "50%":      { opacity: "1"   },
-        },
-        tlin: {
-          "0%":   { opacity: "0", transform: "translateY(2px)" },
-          "100%": { opacity: "1", transform: "none" },
-        },
-        rackin: {
-          "0%":   { opacity: "0", transform: "translateY(12px)" },
-          "100%": { opacity: "1", transform: "none" },
-        },
-        textin: {
-          "0%":   { opacity: "0", transform: "translateY(8px)" },
-          "100%": { opacity: "1", transform: "none" },
-        },
-        pillin: {
-          "0%":   { opacity: "0", transform: "translateX(10px)" },
-          "100%": { opacity: "1", transform: "none" },
-        },
+      fontSize: {
+        "2xs": ["0.6875rem", { lineHeight: "1.45" }],
       },
-      animation: {
-        cursor: "cursor 1.05s steps(1) infinite",
-        lbar:   "lbar 3s ease-in-out infinite",
-        led:    "led 2s ease-in-out infinite",
-        tlin:   "tlin 0.35s ease both",
-        rackin: "rackin 1s ease 0.7s both",
-        textin: "textin 0.8s ease 0.3s both",
-        pillin: "pillin 0.7s ease 1.4s both",
-      },
-      boxShadow: {
-        "active-blue": "inset 0 0 20px rgba(59,130,246,0.12)",
-        focus:         "0 0 0 1px #3b82f6, 0 0 0 4px rgba(59,130,246,0.25)",
+      borderRadius: {
+        DEFAULT: "3px",
       },
     },
   },

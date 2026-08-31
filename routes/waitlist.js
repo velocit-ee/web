@@ -6,15 +6,15 @@ const router  = express.Router();
 const { pool, hashIP }      = require('../db');
 const { waitlistLimiter }   = require('../middleware/rateLimit');
 const { validateEmail }     = require('../middleware/validate');
+const { verifyTurnstile }   = require('../middleware/turnstile');
+const { clientIp }          = require('../middleware/clientIp');
 const { getResend }         = require('../lib/resend');
 
 // POST /api/waitlist
-router.post('/', waitlistLimiter, validateEmail, async (req, res) => {
+router.post('/', waitlistLimiter, validateEmail, verifyTurnstile, async (req, res) => {
   const { email } = req.body; // already trimmed + lowercased by validateEmail
 
-  // Real client IP: Cloudflare sets CF-Connecting-IP on every tunnelled request
-  const rawIP  = req.headers['cf-connecting-ip'] || req.ip || '0.0.0.0';
-  const ipHash = hashIP(rawIP);
+  const ipHash = hashIP(clientIp(req));
   const source = (req.get('origin') || req.get('referer') || 'website').slice(0, 255);
 
   try {

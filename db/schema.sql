@@ -16,3 +16,16 @@ CREATE TABLE IF NOT EXISTS waitlist (
 
 CREATE INDEX IF NOT EXISTS idx_waitlist_created_at
   ON waitlist (created_at DESC);
+
+-- Sliding-window counters backing the form rate limits and the /admin
+-- failed-login lockout. Mirrors worker/schema.sql so both deployments enforce
+-- the same policy with the same data shape. Rows older than 24h are pruned
+-- opportunistically on write.
+CREATE TABLE IF NOT EXISTS rate_events (
+  scope   VARCHAR(32) NOT NULL,
+  ip_hash CHAR(64)    NOT NULL,
+  ts      BIGINT      NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_rate_events
+  ON rate_events (scope, ip_hash, ts);

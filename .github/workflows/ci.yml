@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install (server)
+        run: npm ci
+
+      - name: Build the site
+        # The site suite asserts against the built output in site/dist, so the
+        # build has to run before the tests, not after. `site:build` is
+        # `astro check && astro build`, so this also type-checks every page and
+        # fails the job on a broken build.
+        run: npm run build
+
+      - name: Test
+        # Unit tests for both backends, plus assertions against the built site:
+        # legal-link reachability on every page, no reintroduced pricing, no
+        # engine described as stable, no command shown that does not exist.
+        run: npm test
+
+      - name: Audit runtime dependencies
+        run: npm audit --omit=dev --audit-level=moderate
+
+  worker:
+    name: Worker builds
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build the site (assets binding needs site/dist)
+        run: npm run build
+
+      - name: Dry-run the Worker deploy
+        # Catches a Worker that does not bundle, or a wrangler.toml that no
+        # longer matches the code, without needing deploy credentials.
+        run: npx wrangler deploy --dry-run --outdir /tmp/worker-build

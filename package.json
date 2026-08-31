@@ -10,7 +10,9 @@
     "site:install": "cd site && npm install",
     "site:build": "cd site && npm run build",
     "build": "npm run site:install && npm run site:build",
-    "postinstall": "echo 'Run `npm run build` to install + build the Astro site.'"
+    "postinstall": "echo 'Run `npm run build` to install + build the Astro site.'",
+    "test": "node --test \"test/*.test.js\" \"test/*.test.mjs\"",
+    "test:watch": "node --test --watch \"test/*.test.js\" \"test/*.test.mjs\""
   },
   "engines": {
     "node": ">=22.0.0"

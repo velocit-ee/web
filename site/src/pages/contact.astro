@@ -1,116 +1,112 @@
 ---
 import Base from "../layouts/Base.astro";
 import Tile from "../components/Tile.astro";
+
 // Turnstile runs interaction-only: invisible unless a challenge is required.
 const TURNSTILE_SITEKEY = "0x4AAAAAAD5Q5U7ZHfX3NY2L";
+
+const inboxes = [
+  {
+    title: "General",
+    address: "inquiries@velocit.ee",
+    body: "Questions about the project, the engines, or using it somewhere. Most things belong here.",
+  },
+  {
+    title: "Security",
+    address: "security@velocit.ee",
+    body: "Vulnerability reports. Acknowledged within 72 hours, with an assessment and a remediation window inside 7 days. Ask in your first mail if you want to encrypt.",
+    href: "https://github.com/velocit-ee/.github/blob/main/SECURITY.md",
+    hrefLabel: "Security policy",
+  },
+  {
+    title: "Legal and privacy",
+    address: "legal@velocit.ee",
+    body: "Data requests under the GDPR, licensing questions, CLA paperwork.",
+    href: "/legal/privacy",
+    hrefLabel: "Privacy notice",
+  },
+];
 ---
-<Base title="contact — velocit.ee" description="Get in touch with velocit.ee — questions, partnerships, nonprofit pricing, security disclosures.">
-  <section>
-    <div class="mx-auto max-w-wrap px-6 lg:px-10 py-16">
-      <p class="label">// contact</p>
-      <h1 class="mt-3 font-mono text-4xl md:text-5xl text-cream tracking-tightest leading-[1.05] max-w-[26ch]">
-        say hello.<br/>or yell at us.<br/>both fine.
-      </h1>
-      <p class="mt-5 max-w-[58ch] font-sans font-light text-muted text-sm leading-relaxed">
-        Email is the fastest way. The form below routes to the same inbox —
-        <a href="mailto:inquiries@velocit.ee" class="text-green-hi underline-offset-2 hover:text-cream hover:underline">inquiries@velocit.ee</a>.
-        We read every message and reply within a couple of business days, usually faster.
-      </p>
-    </div>
+<Base
+  title="Contact — Velocitee"
+  description="How to reach the Velocitee project: general questions, security disclosures, and GDPR requests."
+>
+  <section class="wrap py-14">
+    <p class="eyebrow">Contact</p>
+    <h1 class="mt-2 text-[2rem]">Get in touch</h1>
+    <p class="mt-4 text-body max-w-[58ch]">
+      Email is fastest. The form below reaches the same inbox. Replies usually take
+      a day or two — this is one person's evenings, not a support desk.
+    </p>
+    <p class="mt-3 text-body max-w-[58ch]">
+      For technical questions about the engines,
+      <a href="https://github.com/velocit-ee/core/discussions" class="text-accent underline underline-offset-2">GitHub Discussions</a> is usually better: the answer stays where the next person can find it. Bugs go
+      to <a href="https://github.com/velocit-ee/core/issues" class="text-accent underline underline-offset-2">Issues</a>.
+    </p>
   </section>
 
-  <section class="border-y border-border bg-surface/30">
-    <div class="mx-auto max-w-wrap px-6 lg:px-10 py-16 grid lg:grid-cols-[1.2fr,1fr] gap-12">
-      <form
-        id="contact-form"
-        action="/api/contact"
-        method="post"
-        novalidate
-        class="space-y-5"
-      >
+  <section class="band band-raised">
+    <div class="wrap py-14 grid lg:grid-cols-[1.15fr_0.85fr] gap-10 lg:gap-14 items-start">
+      <form id="contact-form" action="/api/contact" method="post" novalidate class="space-y-5 relative">
         <div class="grid sm:grid-cols-2 gap-5">
           <label class="block">
-            <span class="block text-2xs text-muted tracking-widest uppercase mb-2">name</span>
-            <input
-              required name="name" type="text" autocomplete="name"
-              minlength="2" maxlength="120"
-              class="w-full bg-surface border border-border text-cream font-mono text-sm px-3 py-2 focus:border-green focus:outline-none transition-colors"
-            />
+            <span class="block font-mono text-2xs uppercase tracking-[0.11em] text-muted mb-1.5">Name</span>
+            <input required name="name" type="text" autocomplete="name"
+                   minlength="2" maxlength="120"
+                   class="w-full px-3 py-2 text-[0.9rem]" />
           </label>
           <label class="block">
-            <span class="block text-2xs text-muted tracking-widest uppercase mb-2">email</span>
-            <input
-              required name="email" type="email" autocomplete="email"
-              maxlength="320"
-              class="w-full bg-surface border border-border text-cream font-mono text-sm px-3 py-2 focus:border-green focus:outline-none transition-colors"
-            />
+            <span class="block font-mono text-2xs uppercase tracking-[0.11em] text-muted mb-1.5">Email</span>
+            <input required name="email" type="email" autocomplete="email" maxlength="320"
+                   class="w-full px-3 py-2 text-[0.9rem]" />
           </label>
         </div>
+
         <label class="block">
-          <span class="block text-2xs text-muted tracking-widest uppercase mb-2">organisation <span class="text-dim normal-case tracking-normal">(optional)</span></span>
-          <input
-            name="organization" type="text" autocomplete="organization" maxlength="200"
-            class="w-full bg-surface border border-border text-cream font-mono text-sm px-3 py-2 focus:border-green focus:outline-none transition-colors"
-          />
+          <span class="block font-mono text-2xs uppercase tracking-[0.11em] text-muted mb-1.5">
+            Organisation <span class="text-faint normal-case tracking-normal">(optional)</span>
+          </span>
+          <input name="organization" type="text" autocomplete="organization" maxlength="200"
+                 class="w-full px-3 py-2 text-[0.9rem]" />
         </label>
+
         <label class="block">
-          <span class="block text-2xs text-muted tracking-widest uppercase mb-2">message</span>
-          <textarea
-            required name="message" rows="6" minlength="10" maxlength="4000"
-            class="w-full bg-surface border border-border text-cream font-mono text-sm leading-relaxed px-3 py-2 focus:border-green focus:outline-none transition-colors resize-y"
-          ></textarea>
+          <span class="block font-mono text-2xs uppercase tracking-[0.11em] text-muted mb-1.5">Message</span>
+          <textarea required name="message" rows="7" minlength="10" maxlength="4000"
+                    class="w-full px-3 py-2 text-[0.9rem] leading-relaxed resize-y"></textarea>
         </label>
-        {/* honeypot — keep visually but make it a no-go for humans (zero opacity, off-screen) */}
+
+        {/* Honeypot — off-screen and hidden from assistive tech. Bots fill it. */}
         <label class="absolute -left-[9999px] opacity-0 pointer-events-none" aria-hidden="true">
           <span>website</span>
           <input name="website" type="text" tabindex="-1" autocomplete="off" />
         </label>
-        <div
-          class="cf-turnstile"
-          data-sitekey={TURNSTILE_SITEKEY}
-          data-appearance="interaction-only"
-          data-theme="dark"
-        ></div>
+
+        <div class="cf-turnstile" data-sitekey={TURNSTILE_SITEKEY} data-appearance="interaction-only"></div>
+
         <div class="flex flex-wrap items-center gap-4 pt-1">
-          <button
-            type="submit"
-            class="bg-green text-bg font-semibold text-sm px-5 py-2.5 hover:bg-green-hi transition-colors disabled:opacity-50"
-          >
-            send message →
-          </button>
-          <p id="contact-msg" class="text-2xs text-muted font-mono" role="status" aria-live="polite">
-            <span class="text-dim">&gt; </span>plaintext only — no tracking, no GDPR small print to fight.
+          <button type="submit" class="btn btn-primary disabled:opacity-50">Send message</button>
+          <p id="contact-msg" class="font-mono text-2xs text-muted" role="status" aria-live="polite">
+            Goes to inquiries@velocit.ee. We keep your message and address, nothing else.
           </p>
         </div>
       </form>
 
-      <aside class="space-y-5">
-        <Tile title="general inquiries" status="ok">
-          <p class="text-cream font-mono text-sm">inquiries@velocit.ee</p>
-          <p class="mt-2 text-muted text-2xs font-sans leading-relaxed">
-            Most things land here. We read every message.
-          </p>
-        </Tile>
-        <Tile title="legal · contracts" status="ok">
-          <p class="text-cream font-mono text-sm">legal@velocit.ee</p>
-          <p class="mt-2 text-muted text-2xs font-sans leading-relaxed">
-            Commercial licensing, CLA questions, partnership paperwork.
-          </p>
-        </Tile>
-        <Tile title="security disclosures" status="warn">
-          <p class="text-cream font-mono text-sm">security@velocit.ee</p>
-          <p class="mt-2 text-muted text-2xs font-sans leading-relaxed">
-            Vulnerability reports. PGP key on
-            <a href="https://github.com/velocit-ee/.github" class="text-green-hi underline-offset-2 hover:underline" target="_blank" rel="noopener">github</a>.
-          </p>
-        </Tile>
-        <Tile title="github discussions" status="ok">
-          <p class="text-muted text-sm font-sans leading-relaxed">
-            Best for technical questions about the engines —
-            <a href="https://github.com/velocit-ee/core/discussions" target="_blank" rel="noopener"
-               class="text-green-hi underline-offset-2 hover:text-cream hover:underline">velocit-ee/core/discussions</a>.
-          </p>
-        </Tile>
+      <aside class="space-y-4">
+        {inboxes.map((i) => (
+          <Tile title={i.title}>
+            <p class="font-mono text-[0.88rem] text-heading">{i.address}</p>
+            <p class="mt-2 text-[0.85rem] leading-relaxed">{i.body}</p>
+            {i.href && (
+              <a href={i.href}
+                 target={i.href.startsWith("http") ? "_blank" : undefined}
+                 rel={i.href.startsWith("http") ? "noopener" : undefined}
+                 class="mt-2.5 inline-block text-[0.85rem] text-accent hover:underline underline-offset-2">
+                {i.hrefLabel} →
+              </a>
+            )}
+          </Tile>
+        ))}
       </aside>
     </div>
   </section>
@@ -127,7 +123,7 @@ const TURNSTILE_SITEKEY = "0x4AAAAAAD5Q5U7ZHfX3NY2L";
         var data = Object.fromEntries(new FormData(form).entries());
         data.turnstileToken = data["cf-turnstile-response"] || "";
         delete data["cf-turnstile-response"];
-        msg.innerHTML = '<span style="color:#5e7055">&gt; </span>sending …';
+        msg.textContent = "Sending…";
         btn.disabled = true;
         try {
           var r = await fetch("/api/contact", {
@@ -137,14 +133,14 @@ const TURNSTILE_SITEKEY = "0x4AAAAAAD5Q5U7ZHfX3NY2L";
           });
           var body = await r.json().catch(function () { return {}; });
           if (r.ok && body.success) {
-            msg.innerHTML = '<span style="color:#7dc48a">✓  </span>' + (body.message || "thanks — we'll be in touch.");
+            msg.textContent = body.message || "Thanks — we'll be in touch.";
             form.reset();
           } else {
-            msg.innerHTML = '<span style="color:#a85a5a">✕  </span>' + (body.message || "something went wrong.");
+            msg.textContent = body.message || "Something went wrong.";
             if (window.turnstile) window.turnstile.reset();
           }
         } catch (err) {
-          msg.innerHTML = '<span style="color:#a85a5a">✕  </span>network error. try again, or email inquiries@velocit.ee.';
+          msg.textContent = "Network error. Try again, or email inquiries@velocit.ee.";
         } finally {
           btn.disabled = false;
         }

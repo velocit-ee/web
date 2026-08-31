@@ -1,47 +1,47 @@
 ---
-// Four-engine pipeline visualisation. A horizontal gradient line connects
-// four square nodes; the active one wears a blue inner glow. Hover any node
-// to preview its accent state.
-//
-// Stage names + descriptions can be overridden via props for engine-specific
-// detail pages, but the default reflects the current production set.
+import { engines } from "../data/engines";
+import StatusChip from "./StatusChip.astro";
 
-interface Stage {
-  tag: "VME" | "VNE" | "VSE" | "VLE";
-  name: string;
-  desc: string;
-  href?: string;
-  active?: boolean;
-}
-interface Props {
-  stages?: Stage[];
-}
-const {
-  stages = [
-    { tag: "VME", name: "Metal Engine",     desc: "PXE boot, Proxmox install, hardware provisioning",       href: "/engines/vme", active: true },
-    { tag: "VNE", name: "Network Engine",   desc: "OPNsense, VLANs, DHCP, DNS, firewall baseline",          href: "/engines/vne" },
-    { tag: "VSE", name: "Services Engine",  desc: "Application deployment on provisioned infrastructure",   href: "/engines/vse" },
-    { tag: "VLE", name: "Lifecycle Engine", desc: "Monitoring, drift detection, automated repair",          href: "/engines/vle" },
-  ],
-} = Astro.props as Props;
+// A static diagram. The previous one animated a gradient along the connector
+// and pulsed the nodes, which implied a system that was running; it was a
+// picture of four working engines when two of them have no code at all.
+//
+// Here the two planned stages are visibly inert — dashed border, muted text,
+// no accent — so the diagram tells the truth at a glance rather than in a
+// caption underneath it.
 ---
-<div class="pipeline grid grid-cols-2 md:grid-cols-4 gap-x-0 gap-y-10 md:gap-y-0">
-  {stages.map((s) => {
-    const NodeTag = s.href ? "a" : "div";
-    const props = s.href ? { href: s.href } : {};
-    return (
-      <div class="pipe-stage">
-        <NodeTag
-          {...props}
-          class:list={[
-            "pipe-node",
-            s.active && "active",
-            s.href && "cursor-pointer",
-          ]}
-        >{s.tag}</NodeTag>
-        <div class="pipe-name">{s.name}</div>
-        <div class="pipe-desc">{s.desc}</div>
-      </div>
-    );
-  })}
+<div class="table-scroll">
+  <ol class="grid grid-cols-4 gap-px min-w-[640px] bg-line border border-line rounded overflow-hidden">
+    {engines.map((e) => {
+      const planned = e.status === "Planned";
+      return (
+        <li class={planned ? "bg-raised p-5" : "bg-page p-5"}>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class={`font-mono text-sm font-medium ${planned ? "text-muted" : "text-accent"}`}>
+              {e.slug.toUpperCase()}
+            </span>
+            <StatusChip status={e.status} />
+          </div>
+          <p class="font-mono text-2xs uppercase tracking-[0.1em] text-faint mb-2">
+            {String(e.phase).padStart(2, "0")} · {e.role}
+          </p>
+          <p class={`text-[0.82rem] leading-relaxed ${planned ? "text-muted" : "text-body"}`}>
+            {e.short}
+          </p>
+          {!planned && (
+            <a href={`/engines/${e.slug}`}
+               class="inline-block mt-3 text-[0.82rem] text-accent hover:underline underline-offset-2">
+              Details →
+            </a>
+          )}
+        </li>
+      );
+    })}
+  </ol>
 </div>
+
+<p class="mt-3 font-mono text-2xs text-faint">
+  bare metal → VME → VNE → VSE → VLE → documented, running stack.
+  Each engine writes a JSON handoff manifest the next one reads. Enter the
+  pipeline wherever your hardware already is; stop wherever you like.
+</p>

@@ -1,0 +1,32 @@
+---
+import { engines } from "../data/engines";
+import StatusChip from "./StatusChip.astro";
+---
+<div class="table-scroll border border-line rounded">
+  <table class="dtable">
+    <thead>
+      <tr>
+        <th>Engine</th>
+        <th>Phase</th>
+        <th>Status</th>
+        <th>Version</th>
+        <th>What it does</th>
+      </tr>
+    </thead>
+    <tbody>
+      {engines.map((e) => (
+        <tr>
+          <td class="t-name">
+            {e.status === "Planned"
+              ? e.slug.toUpperCase()
+              : <a href={`/engines/${e.slug}`} class="text-accent hover:underline underline-offset-2">{e.slug.toUpperCase()}</a>}
+          </td>
+          <td class="font-mono text-2xs text-muted">{e.phase}</td>
+          <td><StatusChip status={e.status} /></td>
+          <td class="font-mono text-2xs text-muted">{e.version}</td>
+          <td class="text-[0.85rem]">{e.short}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

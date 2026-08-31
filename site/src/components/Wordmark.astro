@@ -1,0 +1,26 @@
+---
+// Velocitee wordmark.
+//
+// Type only — there is no logo yet, and inventing one is not this file's job.
+// The previous version of this component drew a four-bar glyph; it was a
+// placeholder mark dressed up as a brand asset, which is worse than no mark at
+// all because it looks decided.
+//
+// When a real mark exists, add it here and in the two places listed in
+// BRAND.md. Nothing else needs to change: every surface renders the brand
+// through this component.
+interface Props {
+  /** Render for dark chrome (header/footer) rather than the page body. */
+  onDark?: boolean;
+  /** Product suffix, e.g. "Vector". Set in a smaller mono face. */
+  suffix?: string;
+  class?: string;
+}
+const { onDark = false, suffix, class: className = "" } = Astro.props;
+const wordColor = onDark ? "text-white" : "text-heading";
+const suffixColor = onDark ? "text-white/55" : "text-muted";
+---
+<span class={`inline-flex items-baseline gap-2 ${className}`}>
+  <span class={`font-semibold tracking-[-0.02em] ${wordColor}`}>Velocitee</span>
+  {suffix && <span class={`font-mono text-2xs ${suffixColor}`}>{suffix}</span>}
+</span>

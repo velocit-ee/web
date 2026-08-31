@@ -2,23 +2,26 @@
 import "../styles/global.css";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
-import StatusBar from "../components/StatusBar.astro";
+import AlphaNotice from "../components/AlphaNotice.astro";
 
 interface Props {
   title?: string;
   description?: string;
   ogImage?: string;
   noindex?: boolean;
-  /** Render the segmented status bar below the nav. Defaults to true. */
-  statusBar?: boolean;
+  /** Hide the site-wide alpha notice. Only the pages that state the project's
+   *  status in their own body should do this — never to make a page look
+   *  more finished than it is. */
+  hideAlphaNotice?: boolean;
 }
 
 const {
-  title = "velocit.ee — community infrastructure, built to last",
-  description = "Open-core infrastructure deployment platform. Take hardware from bare metal to a documented, running stack — engine by engine. Free and self-hostable under Apache 2.0.",
+  title = "Velocitee — open-source infrastructure engines",
+  description =
+    "Velocitee Vector takes hardware from bare metal to a documented, running stack, engine by engine. Apache 2.0, self-hostable, and currently alpha.",
   ogImage = "/og-image.png",
   noindex = false,
-  statusBar = true,
+  hideAlphaNotice = false,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, "https://velocit.ee").toString();
@@ -31,16 +34,20 @@ const canonical = new URL(Astro.url.pathname, "https://velocit.ee").toString();
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex,nofollow" />}
-    <meta name="theme-color" content="#0d0d10" />
+
+    <!-- The chrome is dark in both themes, so the browser UI colour is too. -->
+    <meta name="theme-color" content="#10161a" />
     <link rel="canonical" href={canonical} />
 
-    <!-- icons / pwa -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate icon" type="image/png" href="/favicon-32.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
+    {/*
+      No icon links: there is no logo yet, and the four-bar glyph that used to
+      sit here was an invented placeholder. Browsers will fall back to their
+      default tab icon until a real mark exists.
 
-    <!-- open graph -->
+      To add one: drop favicon.svg into public/, add the <link rel="icon">
+      here, and restore public/site.webmanifest with its icons array.
+    */}
+
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
@@ -48,22 +55,23 @@ const canonical = new URL(Astro.url.pathname, "https://velocit.ee").toString();
     <meta property="og:image" content={new URL(ogImage, "https://velocit.ee").toString()} />
     <meta property="og:image:width"  content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:site_name" content="velocit.ee" />
+    <meta property="og:site_name" content="Velocitee" />
 
-    <!-- twitter -->
     <meta name="twitter:card"  content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={new URL(ogImage, "https://velocit.ee").toString()} />
   </head>
-  <body class="min-h-screen flex flex-col antialiased bg-bg text-text">
+  <body class="min-h-screen flex flex-col">
+    <a href="#main"
+       class="sr-only focus:not-sr-only focus:absolute focus:z-[60] focus:m-2 focus:px-3 focus:py-2 focus:bg-page focus:border focus:border-accent focus:rounded">
+      Skip to content
+    </a>
     <Nav />
-    {statusBar && <StatusBar />}
-
-    <main class="flex-1">
+    {!hideAlphaNotice && <AlphaNotice />}
+    <main id="main" class="flex-1">
       <slot />
     </main>
-
     <Footer />
   </body>
 </html>

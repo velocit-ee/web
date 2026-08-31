@@ -1,53 +1,161 @@
 ---
 import Base from "../../layouts/Base.astro";
-const lastUpdated = "2026-04-28";
----
-<Base title="terms — velocit.ee" description="Terms of use for velocit.ee — the marketing site, the waitlist, and the contact form.">
-  <article>
-    <div class="mx-auto max-w-wrap px-6 lg:px-10 py-16">
-      <p class="label">// legal</p>
-      <h1 class="mt-3 font-mono text-4xl text-cream tracking-tightest">terms of use</h1>
-      <p class="mt-3 text-2xs font-mono text-muted">last updated · {lastUpdated}</p>
 
-      <section class="mt-10 prose">
+// ─────────────────────────────────────────────────────────────────────────────
+// Terms of use.
+//
+// The previous version's liability clause was a blanket exclusion of indirect
+// and consequential damages "to the extent permitted by EU/German law". Under
+// German law that formulation is largely void: § 309 No. 7 BGB voids any
+// pre-formulated exclusion of liability for injury to life, body or health, and
+// for gross negligence, and case law reads a blanket exclusion as failing to
+// carve out cardinal obligations. A clause that is void protects nobody — the
+// statutory default applies instead, which is worse for the operator than a
+// properly drafted limitation would have been.
+//
+// What follows is the standard German tiered structure: unlimited where the law
+// requires it, limited to foreseeable typical damage for ordinary negligence in
+// breach of an essential obligation, excluded otherwise.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const lastUpdated = "2026-08-31";
+---
+<Base
+  title="terms — velocit.ee"
+  description="Terms of use for velocit.ee — this website, the waitlist, and the contact form. The engines are governed by Apache 2.0, not by this page."
+>
+  <article>
+    <div class="wrap py-14">
+      <p class="eyebrow">Legal</p>
+      <h1 class="mt-2 text-[2rem]">Terms of use</h1>
+      <p class="mt-2 font-mono text-2xs text-muted">last updated · {lastUpdated}</p>
+
+      <section class="mt-9 prose">
+        <h2>What these terms cover</h2>
         <p>
-          These terms apply to <strong>velocit.ee</strong> — this website, the waitlist, and the
-          contact form. They <em>do not</em> apply to the engines themselves; those are open
-          source under <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>, governed by
-          the licence text you'll find in
-          <a href="https://github.com/velocit-ee/core/blob/main/LICENSE">velocit-ee/core/LICENSE</a>.
+          These terms apply to <strong>velocit.ee</strong> — this website, the
+          waitlist, and the contact form. They are between you and the operator
+          named in our <a href="/legal/imprint">imprint</a>.
+        </p>
+        <p>
+          They do <em>not</em> apply to the Velocitee engines. That software is
+          open source under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>, and the licence text in <a href="https://github.com/velocit-ee/core/blob/main/LICENSE">velocit-ee/core/LICENSE</a> is what governs your rights to use, modify and redistribute it.
+          Nothing on this page adds a condition to that licence or takes one
+          away.
+        </p>
+
+        <h2>Nothing here is for sale</h2>
+        <p>
+          This site sells nothing and takes no payment. There is no subscription,
+          no account, and no paid tier you can buy today. Anything we describe
+          as planned is a statement of intent, not an offer within the meaning of
+          § 145 BGB, and creates no entitlement to a future product, price, or
+          release date.
         </p>
 
         <h2>Acceptable use</h2>
-        <p>Don't:</p>
+        <p>Please don't:</p>
         <ul>
-          <li>Use the waitlist or contact form to send unsolicited content to other addresses.</li>
-          <li>Attempt to break things — denial of service, exploiting unpatched bugs, etc. If you find a security issue, please email <a href="mailto:security@velocit.ee">security@velocit.ee</a> and we will respond rapidly.</li>
-          <li>Pretend to be us, or use the velocit.ee name/marks in a way that suggests affiliation we haven't agreed to.</li>
+          <li>Use the waitlist or contact form to send unsolicited content, to anyone.</li>
+          <li>Submit an address you do not control, or someone else's personal data without their knowledge.</li>
+          <li>Attempt to disrupt the service — flooding, resource exhaustion, or working around the rate limits.</li>
+          <li>Pretend to be us, or use the Velocitee name or marks in a way that implies an affiliation or endorsement we have not agreed to.</li>
         </ul>
 
-        <h2>No warranty</h2>
+        <h2>Security research</h2>
         <p>
-          The site is provided as-is. We're a small team; we don't guarantee uptime; if velocit.ee is
-          down when you visit, refresh in five minutes. The engines come with the warranty disclaimers
-          stated in the Apache 2.0 licence itself (sections 7 and 8).
+          Good-faith security research on this site is welcome, and we will not
+          pursue legal action over it. Report what you find to <a href="mailto:security@velocit.ee">security@velocit.ee</a>; the <a href="https://github.com/velocit-ee/.github/blob/main/SECURITY.md">security policy</a> sets out scope and response times. "Good faith" means: stay
+          within the scope described there, use only your own test data, do not
+          access, alter or exfiltrate anyone else's data, do not degrade the
+          service for others, and give us a reasonable window to fix the issue
+          before you publish. Testing that leaves those bounds is not covered by
+          this paragraph.
+        </p>
+
+        <h2>Availability</h2>
+        <p>
+          The site is provided as it is, with no promise of uptime. It runs on a
+          hobby budget and may be unavailable, slow, or mid-deploy at any moment.
+          We may change or withdraw any part of it without notice.
         </p>
 
         <h2>Liability</h2>
+        <p>We are liable without limitation:</p>
+        <ul>
+          <li>for damage arising from injury to life, body or health;</li>
+          <li>for damage caused intentionally or by gross negligence;</li>
+          <li>where we have given a guarantee, or fraudulently concealed a defect;</li>
+          <li>under the German Product Liability Act (Produkthaftungsgesetz).</li>
+        </ul>
         <p>
-          To the extent permitted by EU/German law, velocit.ee is not liable for indirect or consequential
-          damages arising from your use of this site or the engines. The licence governs the engines; this
-          governs the site.
+          For ordinary negligence, we are liable only where we have breached an
+          obligation whose fulfilment makes proper performance possible in the
+          first place and on whose observance you may routinely rely (a
+          "cardinal obligation"). In that case our liability is limited to the
+          foreseeable damage typical of this kind of agreement.
+        </p>
+        <p>
+          Any further liability for ordinary negligence is excluded. This does
+          not shift the burden of proof to your disadvantage, and it applies
+          equally to our legal representatives, employees and agents.
+        </p>
+
+        <h2>Liability for the engines</h2>
+        <p>
+          The Apache 2.0 licence disclaims all warranties and limits liability
+          for the engine software in sections 7 and 8. Those clauses govern.
+          Note that under German law such disclaimers cannot exclude liability
+          for intent, gross negligence, or injury to life, body or health, and
+          we do not attempt to exclude it either — the limits set out in the
+          section above apply to the software as well.
+        </p>
+        <p>
+          The engines provision real infrastructure: they reboot hardware,
+          repartition disks, and rewrite network configuration. Run them against
+          equipment you can afford to lose, and read what a command does before
+          you run it. That is a statement about how to use the software safely,
+          not an attempt to disclaim anything the paragraphs above preserve.
+        </p>
+
+        <h2>Links to other sites</h2>
+        <p>
+          We link to projects and documentation we do not run. We are not
+          responsible for their content, and a link is not an endorsement.
         </p>
 
         <h2>Changes</h2>
         <p>
-          We may update these terms. Material changes will be announced via the blog and on the org GitHub.
+          We may update these terms. The date at the top reflects the current
+          version, and material changes are announced on the project's GitHub
+          organisation. Continuing to use the site after a change means the
+          updated terms apply to that use.
+        </p>
+
+        <h2>Governing law and jurisdiction</h2>
+        <p>
+          German law applies, excluding the UN Convention on Contracts for the
+          International Sale of Goods. If you are a consumer resident in the EU,
+          this choice of law does not deprive you of the protection of the
+          mandatory provisions of the law of your country of residence
+          (Art. 6(2) Rome I).
+        </p>
+        <p>
+          Where you are a merchant, a legal person under public law, or a special
+          fund under public law, the place of jurisdiction is our registered
+          seat. For consumers, the statutory rules on jurisdiction apply.
+        </p>
+
+        <h2>Severability</h2>
+        <p>
+          If a provision of these terms is or becomes invalid, the rest remain in
+          force, and the invalid provision is replaced by the statutory rule.
         </p>
 
         <h2>Contact</h2>
         <p>
-          <a href="mailto:legal@velocit.ee">legal@velocit.ee</a>.
+          <a href="mailto:legal@velocit.ee">legal@velocit.ee</a>, or the postal
+          address in our <a href="/legal/imprint">imprint</a>.
         </p>
       </section>
     </div>

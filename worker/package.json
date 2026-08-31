@@ -1,0 +1,4 @@
+{
+  "//": "The Worker is ESM; the Express app at the repo root is CommonJS. This marks the boundary so Node parses worker/*.js as modules without forcing a type change on the root package.",
+  "type": "module"
+}

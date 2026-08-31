@@ -1,107 +1,71 @@
 ---
 import Base from "../../layouts/Base.astro";
 import Pipeline from "../../components/Pipeline.astro";
+import EngineTable from "../../components/EngineTable.astro";
+import Tile from "../../components/Tile.astro";
+import { engines } from "../../data/engines";
 
-const engines = [
-  {
-    tag: "VME", phase: 1, name: "metal",
-    status: "live",
-    blurb: "PXE-boot any x86_64 hardware, install Proxmox VE or Ubuntu Server fully unattended, write a handoff manifest, tear down the seed stack.",
-    deps: "none — entry point",
-    repo: "velocit-ee/core/vme",
-    href: "/engines/vme",
-  },
-  {
-    tag: "VNE", phase: 2, name: "network",
-    status: "live",
-    blurb: "Take a provisioned Proxmox host and configure the network on top — OPNsense VM, VLANs, DHCP, DNS, firewall — declarative and idempotent.",
-    deps: "VME manifest",
-    repo: "velocit-ee/core/vne",
-    href: "/engines/vne",
-  },
-  {
-    tag: "VSE", phase: 3, name: "services",
-    status: "next",
-    blurb: "Containerised stack deployment. PostgreSQL, NGINX, Vaultwarden, monitoring — defined in velocitee.yml, deployed idempotently on top of VNE’s network.",
-    deps: "VNE manifest",
-    repo: "velocit-ee/core/vse",
-    href: "/engines/vse",
-  },
-  {
-    tag: "VLE", phase: 4, name: "lifecycle",
-    status: "planned",
-    blurb: "Drift detection against your config-as-truth. Auto-generated documentation. Single-command repair when reality diverges from intent.",
-    deps: "VSE manifest",
-    repo: "velocit-ee/core/vle",
-    href: "/engines/vle",
-  },
-];
-
-const statusBadge = (s: string) =>
-  s === "live"    ? { text: "LIVE",    cls: "text-ok" } :
-  s === "next"    ? { text: "NEXT",    cls: "text-warn" } :
-                    { text: "PLANNED", cls: "text-muted" };
+const built = engines.filter((e) => e.status !== "Planned");
+const planned = engines.filter((e) => e.status === "Planned");
 ---
-<Base title="engines — velocit.ee" description="Four engines, one pipeline. Each one independently useful: VME (metal), VNE (network), VSE (services), VLE (lifecycle).">
-  <section class="border-b border-border">
-    <div class="mx-auto max-w-wrap px-6 lg:px-10 py-16 lg:py-20">
-      <p class="label">// the engines</p>
-      <h1 class="mt-3 font-mono text-4xl md:text-5xl text-cream tracking-tightest leading-[1.05] max-w-[26ch]">
-        four engines compose<br/>the whole pipeline.
-      </h1>
-      <p class="mt-5 max-w-[60ch] font-sans font-light text-muted text-sm leading-relaxed">
-        Each engine does one thing, writes a structured handoff manifest, and passes it to the next.
-        Pick up wherever your hardware already is — every engine is independently useful.
-        Re-running any engine is safe: state is versioned, every step is idempotent.
-      </p>
-    </div>
-  </section>
+<Base
+  title="Engines — Velocitee"
+  description="The four Velocitee Vector engines: VME provisions metal, VNE configures the network, VSE and VLE are planned. Current status and what each one does today."
+>
+  <section class="wrap py-14">
+    <p class="eyebrow">Engines</p>
+    <h1 class="mt-2 text-[2rem] max-w-[22ch]">One job each, in a fixed order</h1>
+    <p class="mt-4 text-body max-w-[64ch]">
+      Each engine takes the previous engine's handoff manifest, does one thing to the
+      infrastructure, verifies it, and writes its own. You can enter the pipeline
+      wherever your hardware already is, and stop wherever you like — each engine is
+      useful on its own.
+    </p>
 
-  <section>
-    <div class="mx-auto max-w-wrap px-6 lg:px-10 py-14">
+    <div class="mt-10">
       <Pipeline />
     </div>
+
+    <div class="mt-12">
+      <h2 class="text-[1.3rem] mb-4">Status at a glance</h2>
+      <EngineTable />
+    </div>
   </section>
 
-  <section class="border-t border-border bg-surface/30">
-    <div class="mx-auto max-w-wrap px-6 lg:px-10 py-16">
-      <ul class="grid gap-6 lg:grid-cols-2">
-        {engines.map((e) => {
-          const badge = statusBadge(e.status);
-          return (
-            <li>
-              <a href={e.href} class="tile block group hover:!border-green-hi transition-colors">
-                <div class="tile-bar">
-                  <span class={"dot " + (e.status === "live" ? "dot-ok" : e.status === "next" ? "dot-warn" : "")}></span>
-                  <span>phase {e.phase} · {e.tag}</span>
-                  <span class="spacer"></span>
-                  <span class={badge.cls + " font-medium"}>{badge.text}</span>
-                </div>
-                <div class="p-6 lg:p-7">
-                  <div class="flex items-baseline gap-3">
-                    <h2 class="text-cream font-mono text-3xl font-semibold tracking-tightest">{e.tag}</h2>
-                    <span class="text-muted text-sm">— {e.name}</span>
-                  </div>
-                  <p class="mt-3 text-muted font-sans text-sm leading-relaxed max-w-[54ch]">{e.blurb}</p>
-                  <dl class="mt-5 grid grid-cols-2 gap-4 font-mono text-2xs">
-                    <div>
-                      <dt class="text-dim">depends on</dt>
-                      <dd class="text-text mt-1">{e.deps}</dd>
-                    </div>
-                    <div>
-                      <dt class="text-dim">repo path</dt>
-                      <dd class="text-text mt-1">{e.repo}</dd>
-                    </div>
-                  </dl>
-                  <div class="mt-6 text-2xs text-green-hi/80 group-hover:text-green-hi transition-colors">
-                    read about {e.tag} →
-                  </div>
-                </div>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
+  <section class="band band-raised">
+    <div class="wrap py-14">
+      <h2 class="text-[1.3rem]">Built and usable</h2>
+      <p class="mt-2 mb-7 text-body max-w-[62ch]">
+        Both are alpha. They work, and the interfaces can still move in a minor
+        release.
+      </p>
+      <div class="grid md:grid-cols-2 gap-5">
+        {built.map((e) => (
+          <Tile title={e.slug.toUpperCase()} meta={`phase ${e.phase} · ${e.version}`} href={`/engines/${e.slug}`}>
+            <h3 class="text-[1rem] mb-2">{e.name}</h3>
+            <p class="text-[0.88rem] leading-relaxed">{e.today}</p>
+            <p class="mt-3 text-[0.85rem] text-accent">Details →</p>
+          </Tile>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap py-14">
+      <h2 class="text-[1.3rem]">Planned</h2>
+      <p class="mt-2 mb-7 text-body max-w-[62ch]">
+        No code exists for either of these. They are described so the pipeline
+        diagram is not mistaken for a list of shipped software.
+      </p>
+      <div class="grid md:grid-cols-2 gap-5">
+        {planned.map((e) => (
+          <Tile title={e.slug.toUpperCase()} meta={`phase ${e.phase} · planned`}>
+            <h3 class="text-[1rem] mb-2 text-muted">{e.name}</h3>
+            <p class="text-[0.88rem] leading-relaxed text-muted">{e.today}</p>
+          </Tile>
+        ))}
+      </div>
     </div>
   </section>
 </Base>

@@ -1,0 +1,11 @@
+# Velocitee — security contact (RFC 9116)
+#
+# Expires must stay in the future or scanners treat the file as stale.
+# Refresh it at least annually; the date below is one year out.
+
+Contact: mailto:security@velocit.ee
+Contact: https://github.com/velocit-ee/.github/blob/main/SECURITY.md
+Expires: 2027-08-31T00:00:00.000Z
+Preferred-Languages: en, de
+Canonical: https://velocit.ee/.well-known/security.txt
+Policy: https://github.com/velocit-ee/.github/blob/main/SECURITY.md

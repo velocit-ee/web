@@ -1,0 +1,26 @@
+---
+// Site-wide maturity notice.
+//
+// This is the honesty fix that matters most. Every page of the old site
+// presented the project as finished — "Deploy at full velocity", four engines
+// in the pipeline diagram, a pricing table with monthly figures. Two of those
+// engines do not exist, and the two that do are pre-1.0 with their primary
+// paths uncovered by tests.
+//
+// Rather than softening the copy in a dozen places and hoping the impression
+// lands, the state of the project is stated once, in the same position, on
+// every page. Established infrastructure projects do exactly this while they
+// are pre-1.0; it costs a strip of pixels and buys the reader's trust.
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+---
+<div class="bg-alpha-wash border-b border-alpha/30">
+  <div class={`wrap flex flex-wrap items-center gap-x-3 gap-y-1 ${compact ? "py-1.5" : "py-2"}`}>
+    <span class="chip chip-alpha">Alpha</span>
+    <p class="text-2xs sm:text-[0.78rem] text-body">
+      Velocitee Vector is <strong>0.1.0</strong>. Two of the four engines exist; both are
+      alpha, and their primary execution paths are not yet covered by automated tests.
+      <a href="/about#status" class="text-accent underline underline-offset-2">What that means</a>.
+    </p>
+  </div>
+</div>

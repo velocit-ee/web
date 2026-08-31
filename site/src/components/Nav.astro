@@ -1,38 +1,75 @@
 ---
+import Wordmark from "./Wordmark.astro";
+
 const { pathname } = Astro.url;
+
+// Navigation mirrors how the project is actually organised, not a funnel.
+// "Get started" points at the real install guide; there is nothing to buy.
 const links = [
-  { href: "https://docs.velocit.ee/",      label: "Docs",      external: true },
-  { href: "/engines",                       label: "Engines" },
-  { href: "https://github.com/velocit-ee",  label: "GitHub",    external: true },
-  { href: "/contact",                       label: "Community" },
+  { href: "/engines",              label: "Engines" },
+  { href: "https://docs.velocit.ee/", label: "Docs",   external: true },
+  { href: "https://github.com/velocit-ee/core", label: "Source", external: true },
+  { href: "/blog",                 label: "Blog" },
+  { href: "/about",                label: "About" },
 ];
+
 function isActive(href: string) {
   if (href.startsWith("http")) return false;
-  if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(href + "/");
 }
 ---
-<nav class="sticky top-0 z-[100] flex items-center justify-between h-[60px] px-6 lg:px-10 border-b border-border bg-bg/85 backdrop-blur-[14px]">
-  <a href="/" class="font-mono text-[1.1rem] font-semibold tracking-tightest">
-    <span class="text-blue-hi">v</span><span class="text-cream">elocit</span><span class="logo-ee">.ee</span>
-  </a>
+<header class="sticky top-0 z-50 bg-ink border-b border-white/10">
+  <nav class="wrap flex items-center justify-between h-14" aria-label="Main">
+    <a href="/" class="flex items-center" aria-label="Velocitee — home">
+      <Wordmark onDark suffix="Vector" />
+    </a>
 
-  <ul class="hidden md:flex gap-8 list-none font-mono text-[0.72rem] uppercase tracking-[0.08em]">
-    {links.map((l) => (
-      <li>
-        <a
-          href={l.href}
-          target={l.external ? "_blank" : undefined}
-          rel={l.external ? "noopener" : undefined}
-          aria-current={isActive(l.href) ? "page" : undefined}
-          class="text-muted hover:text-blue-hi transition-colors"
-        >{l.label}</a>
-      </li>
-    ))}
-  </ul>
+    <ul class="hidden md:flex items-center gap-7 text-sm">
+      {links.map((l) => (
+        <li>
+          <a
+            href={l.href}
+            target={l.external ? "_blank" : undefined}
+            rel={l.external ? "noopener" : undefined}
+            aria-current={isActive(l.href) ? "page" : undefined}
+            class={
+              isActive(l.href)
+                ? "text-white border-b-2 border-accent-hi pb-[1.15rem] pt-[1.15rem]"
+                : "text-white/70 hover:text-white transition-colors"
+            }
+          >{l.label}</a>
+        </li>
+      ))}
+    </ul>
 
-  <a href="/contact"
-     class="font-mono text-[0.72rem] uppercase tracking-[0.06em] py-[0.45rem] px-4 border border-blue text-blue-hi bg-blue-dim hover:bg-blue hover:!text-white transition-colors">
-    Get Started
-  </a>
-</nav>
+    <div class="flex items-center gap-4">
+      <a
+        href="https://docs.velocit.ee/getting-started/"
+        class="hidden sm:inline-flex btn btn-primary !py-1.5 !text-[0.82rem]"
+      >Get started</a>
+      <details class="md:hidden relative">
+        <summary class="list-none cursor-pointer text-white/80 hover:text-white p-1" aria-label="Menu">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M3 6h14M3 10h14M3 14h14" stroke-linecap="round" />
+          </svg>
+        </summary>
+        <ul class="absolute right-0 top-9 w-52 bg-ink-2 border border-white/10 rounded py-2 text-sm">
+          {links.map((l) => (
+            <li>
+              <a
+                href={l.href}
+                target={l.external ? "_blank" : undefined}
+                rel={l.external ? "noopener" : undefined}
+                class="block px-4 py-2 text-white/75 hover:text-white hover:bg-white/5"
+              >{l.label}</a>
+            </li>
+          ))}
+          <li class="border-t border-white/10 mt-2 pt-2">
+            <a href="https://docs.velocit.ee/getting-started/"
+               class="block px-4 py-2 text-accent-hi">Get started</a>
+          </li>
+        </ul>
+      </details>
+    </div>
+  </nav>
+</header>

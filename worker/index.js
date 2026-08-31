@@ -164,12 +164,16 @@ async function handleContact(request, env, ctx) {
 
 // ── Health ───────────────────────────────────────────────────────────────────
 
+// Unauthenticated liveness probe. It reports whether D1 answers, and nothing
+// else: the signup count used to be in this payload, which published a private
+// business metric to anyone who curled /health. The count lives behind basic
+// auth on /admin, where it belongs.
 async function handleHealth(env) {
   try {
-    const { n } = await env.DB.prepare("SELECT COUNT(*) AS n FROM waitlist").first();
-    return json({ status: "ok", signups: n });
+    await env.DB.prepare("SELECT 1").first();
+    return json({ status: "ok" });
   } catch {
-    return json({ status: "degraded", signups: null }, 503);
+    return json({ status: "degraded" }, 503);
   }
 }
 
@@ -262,12 +266,27 @@ async function handleAdminExport(env) {
     headers: {
       "content-type": "text/csv; charset=utf-8",
       "content-disposition": 'attachment; filename="velocitee-waitlist.csv"',
+      // The body is every subscriber address we hold. Keep it out of caches
+      // and stop a content-sniffing browser from rendering it as anything but
+      // a download.
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "no-referrer",
+      "cache-control": "no-store",
     },
   });
 }
 
+// RFC-4180 quoting plus spreadsheet formula neutralisation.
+//
+// Quoting alone is not enough: Excel, LibreOffice and Sheets treat a cell
+// beginning with = + - @ (or a leading tab/CR) as a formula even when it
+// arrived inside quotes. The 'source' column is built from the Origin/Referer
+// header, which the submitter controls, so an attacker can plant
+// =HYPERLINK(...) or a DDE payload that fires when an admin opens the export.
+// Prefixing a single quote makes the spreadsheet treat the cell as literal text.
 function csvEscape(val) {
-  const s = String(val ?? "");
+  let s = String(val ?? "");
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
   return /[,"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
@@ -434,3 +453,10 @@ async function readJson(request) {
 function json(payload, status = 200) {
   return new Response(JSON.stringify(payload), { status, headers: JSON_HEADERS });
 }
+
+// ── Test surface ─────────────────────────────────────────────────────────────
+// The Worker's contract is the default export above. These named exports exist
+// so the pure logic — validation and CSV encoding, the parts that carry the
+// security properties — can be unit-tested without standing up D1 and the
+// Cloudflare runtime. Workers ignores named exports other than the handlers.
+export { validateEmail, validateContact, csvEscape, timingSafeEqual };

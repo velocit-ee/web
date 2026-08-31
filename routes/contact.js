@@ -5,12 +5,13 @@ const router  = express.Router();
 
 const { contactLimiter } = require('../middleware/rateLimit');
 const { validateContact } = require('../middleware/validate');
+const { verifyTurnstile } = require('../middleware/turnstile');
 const { getResend } = require('../lib/resend');
 
 // POST /api/contact — receives a contact form submission, emails it to
 // inquiries@velocit.ee. We do not persist contact messages to the DB; they
 // land in mail and stay there. Adjust if/when a CRM is wired in.
-router.post('/', contactLimiter, validateContact, async (req, res) => {
+router.post('/', contactLimiter, validateContact, verifyTurnstile, async (req, res) => {
   const { name, email, organization, message } = req.body;
 
   const ts = new Date().toUTCString();

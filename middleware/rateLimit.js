@@ -2,6 +2,8 @@
 
 const rateLimit = require('express-rate-limit');
 
+const { clientIp } = require('./clientIp');
+
 // 3 requests per IP per 15 minutes for the waitlist endpoint
 const waitlistLimiter = rateLimit({
   windowMs:       15 * 60 * 1000,
@@ -9,10 +11,11 @@ const waitlistLimiter = rateLimit({
   standardHeaders: true,   // Return RateLimit-* headers (RFC 6585)
   legacyHeaders:  false,   // Disable X-RateLimit-* headers
 
-  // Prefer the real client IP from Cloudflare over Express's req.ip,
-  // which in a tunnelled setup resolves to 127.0.0.1 without proper handling.
-  keyGenerator: (req) =>
-    req.headers['cf-connecting-ip'] || req.ip,
+  // Keying straight off the raw CF-Connecting-IP header let a caller on the
+  // loopback interface mint a fresh bucket per request by varying the string.
+  // clientIp() only honours the header when it is enabled for the deployment
+  // and parses as an IP address; see middleware/clientIp.js.
+  keyGenerator: clientIp,
 
   handler: (_req, res) => {
     res.status(429).json({
@@ -30,8 +33,7 @@ const contactLimiter = rateLimit({
   max:             2,
   standardHeaders: true,
   legacyHeaders:   false,
-  keyGenerator: (req) =>
-    req.headers['cf-connecting-ip'] || req.ip,
+  keyGenerator: clientIp,
   handler: (_req, res) => {
     res.status(429).json({
       success: false,

@@ -1,164 +1,269 @@
 ---
 import Base from "../layouts/Base.astro";
-import HeroCanvas from "../components/HeroCanvas.astro";
 import Pipeline from "../components/Pipeline.astro";
-import MacWindow from "../components/MacWindow.astro";
-import StatusPill from "../components/StatusPill.astro";
+import Cmd from "../components/Cmd.astro";
+import Tile from "../components/Tile.astro";
+import { suite } from "../data/engines";
 
-const features = [
-  { tag: "Provisioner agnostic", title: "Your tool, your choice",
-    body: "Switch between velocitee-native, OpenTofu, Ansible, or any supported backend in a single config line." },
-  { tag: "Zero raw config",      title: "One YAML to rule them",
-    body: "Users never touch HCL, playbooks, or CLI flags. velocitee.yml is the only interface they need." },
-  { tag: "Verified deploys",     title: "Hard verification gates",
-    body: "Each engine verifies success before passing its manifest forward. No silent failures." },
-  { tag: "Open core",            title: "Apache 2.0 engines",
-    body: "All four engines are open source. The SaaS config layer is optional — run entirely self-hosted." },
-  { tag: "Idempotent",           title: "Safe to re-run always",
-    body: "Every operation checks state before acting. Interrupted deployments resume from the last successful step." },
-  { tag: "Lightweight",          title: "Minimal seed footprint",
-    body: "VME runs on a wider hardware range than heavyweight provisioning suites with a fraction of the overhead." },
+// Scenarios, not "use cases". Each one is a shape of organisation the project
+// was actually built for, described in terms of what the operator does.
+const scenarios = [
+  {
+    name: "School IT closet",
+    body: "A volunteer teacher inherits the rack. A Pi on the provisioning network runs the pipeline end to end, and the next volunteer inherits a manifest of what is running instead of folklore.",
+  },
+  {
+    name: "Small nonprofit",
+    body: "A junior developer sets up the org's first real network. VME installs Proxmox on a refurbished mini-PC; VNE configures OPNsense, VLANs and a baseline firewall on top of it.",
+  },
+  {
+    name: "Homelab",
+    body: "Proxmox and OPNsense are already running. Skip VME, run vne join to register the existing network read-only, and keep the manifest as documentation.",
+  },
+  {
+    name: "MAAS shop",
+    body: "Inventory and commissioning already live in Canonical MAAS. Set backend: maas in vme-config.yml, point VME at the controller, and the rest of the pipeline behaves identically.",
+  },
+];
+
+// Real commands. Every line here is one you can run, and the output shown is
+// the shape the tools actually produce. Kept as strings so the newlines survive
+// the compiler; see Cmd.astro.
+const installCmd = `
+<span class="c-prompt">$</span> curl -fsSL https://raw.githubusercontent.com/velocit-ee/core/main/vme/install.sh | bash
+<span class="c-prompt">$</span> cd ~/vme/vme
+
+<span class="c-prompt">$</span> vme setup      <span class="c-comment"># guided config wizard</span>
+<span class="c-prompt">$</span> vme preflight  <span class="c-comment"># check the seed machine is ready</span>
+<span class="c-prompt">$</span> vme deploy     <span class="c-comment"># power on the target</span>`;
+
+const sourceCmd = `
+<span class="c-prompt">$</span> git clone https://github.com/velocit-ee/core &amp;&amp; cd core
+<span class="c-prompt">$</span> pip install -e <span class="c-flag">'.[dev]'</span>
+
+<span class="c-out">Installs three commands:</span>
+<span class="c-out">  vme                  provision bare metal</span>
+<span class="c-out">  vne                  configure the network</span>
+<span class="c-out">  velocitee-discover   read-only network discovery</span>`;
+
+const principles = [
+  {
+    title: "The manifest is the contract",
+    body: "Every engine writes a JSON handoff manifest the next one reads. It is plain JSON you can open in any editor — no database, no proprietary state format, no tool required to understand what happened.",
+  },
+  {
+    title: "Verification is a hard gate",
+    body: "VNE runs its checks before it writes anything. If the API is unreachable, DNS does not resolve, or a VLAN is missing, no manifest is written and the pipeline stops. A manifest is a claim, so it has to be earned.",
+  },
+  {
+    title: "Small enough to read",
+    body: "The whole stack is Python you can read in an afternoon. It runs on a Raspberry Pi. When the volunteer who set it up leaves, the next one can open the source and find out what it does.",
+  },
+  {
+    title: "Apache 2.0, no asterisks",
+    body: "Fork it, modify it, embed it, ship something that competes with it. The patent grant protects you from us. If this project stops, the engines are still yours.",
+  },
 ];
 ---
 <Base>
-  <!-- ─────────────────────────────────────────────────────────────────────
-       HERO — canvas backdrop + two-column layout
-       ───────────────────────────────────────────────────────────────────── -->
-  <section class="hero-scene min-h-[560px]">
-    <HeroCanvas />
-    <div class="mist-bottom"></div>
-
-    <div class="hero-overlay grid lg:grid-cols-2 gap-10 max-w-wrap mx-auto px-6 lg:px-10 pt-20 pb-16 items-center">
-      <!-- Left — text -->
-      <div class="animate-textin">
-        <div class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-green flex items-center gap-3 mb-4">
-          <span class="w-5 h-px bg-green inline-block"></span>
-          <span>Open-core infrastructure</span>
-        </div>
-        <h1 class="font-sans text-[clamp(2.4rem,5vw,4.2rem)] font-bold leading-[1.05] tracking-tightest text-cream mb-4">
-          Deploy at<br/>
-          <span class="text-blue-hi">full</span>
-          <span class="text-green-hi">velocity</span>
+  <!-- ── Hero ──────────────────────────────────────────────────────────── -->
+  <section class="wrap pt-14 pb-12 lg:pt-20 lg:pb-16">
+    <div class="grid lg:grid-cols-[0.92fr_1.08fr] gap-10 lg:gap-12 items-start">
+      <div>
+        <p class="eyebrow">Open-source infrastructure engines</p>
+        <h1 class="mt-3 text-[1.9rem] lg:text-[2.3rem] leading-[1.16] text-balance">
+          Bare metal to a documented,<br class="hidden lg:inline" /> running stack.
         </h1>
-        <p class="text-[1rem] text-muted max-w-[48ch] leading-relaxed mb-6">
-          One config file. Four engines. A working network — for the orgs that need it most.
+        <p class="mt-4 text-[0.98rem] leading-relaxed text-body max-w-[50ch]">
+          Velocitee Vector is a pipeline of small, single-purpose engines. Each one does
+          one job, verifies it worked, and writes a manifest the next engine reads.
+          Built for the people who keep small networks alive — school IT closets,
+          nonprofits, homelabs — where the operator is often a volunteer who will hand
+          everything over in two years.
         </p>
-        <div class="flex flex-wrap gap-3">
-          <a href="https://docs.velocit.ee/getting-started/" class="btn-p">Deploy now</a>
-          <a href="https://docs.velocit.ee/" class="btn-s">Read docs</a>
+
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="https://docs.velocit.ee/getting-started/" class="btn btn-primary">
+            Get started
+          </a>
+          <a href="https://github.com/velocit-ee/core" class="btn btn-secondary">
+            Source on GitHub
+          </a>
         </div>
 
-        <div class="flex flex-wrap gap-2 mt-8 animate-pillin">
-          <StatusPill tone="g" label="VME ready" />
-          <StatusPill tone="b" label="VNE deploying" />
-          <StatusPill tone="c" label="velocitee-native" />
-        </div>
+        <dl class="mt-8 flex flex-wrap items-baseline gap-x-7 gap-y-2 border-t border-line pt-4 font-mono text-2xs">
+          <div class="flex items-baseline gap-2">
+            <dt class="uppercase tracking-[0.08em] text-faint">Licence</dt>
+            <dd class="text-heading">Apache 2.0</dd>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <dt class="uppercase tracking-[0.08em] text-faint">Engines built</dt>
+            <dd class="text-heading">2 of 4</dd>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <dt class="uppercase tracking-[0.08em] text-faint">Version</dt>
+            <dd class="text-heading">0.1.0 · alpha</dd>
+          </div>
+        </dl>
       </div>
 
-      <!-- Right — hardware visual -->
-      <div class="relative flex items-center justify-center min-h-[280px] animate-rackin">
-        <img src="/assets/hardware/server-1u.svg"
-             alt=""
-             class="hw-asset absolute top-[8%] right-[4%] w-[120px] opacity-25"
-             aria-hidden="true" />
-        <img src="/assets/hardware/server-1u.svg"
-             alt=""
-             class="hw-asset absolute bottom-[8%] left-[4%] w-[100px] opacity-20"
-             aria-hidden="true" />
-        <img src="/assets/hardware/rack-server.svg"
-             alt="Server rack"
-             class="hw-asset relative w-[220px] opacity-65" />
+      <!-- Real commands. Nothing here is a mock-up. -->
+      <div class="space-y-4">
+        <Cmd label="Install VME on a seed machine — a laptop or a Pi" code={installCmd} />
+        <Cmd label="Or install the whole stack from source" code={sourceCmd} />
+        <p class="text-2xs text-muted">
+          Piping a script into a shell is a real trust decision.
+          <a href="https://github.com/velocit-ee/core/blob/main/vme/install.sh"
+             class="text-accent underline underline-offset-2">Read install.sh first</a>
+          — it is 200 lines and we would rather you did.
+        </p>
       </div>
     </div>
   </section>
 
-  <!-- ─────────────────────────────────────────────────────────────────────
-       PIPELINE
-       ───────────────────────────────────────────────────────────────────── -->
-  <div class="border-t border-border"></div>
-  <section class="max-w-wrap mx-auto px-6 lg:px-10 py-20">
-    <p class="sec-label mb-4">Architecture</p>
-    <h2 class="text-[2rem] font-semibold tracking-tightest text-cream mb-12">
-      Four engines. One pipeline.
-    </h2>
-    <Pipeline />
-  </section>
-
-  <!-- ─────────────────────────────────────────────────────────────────────
-       DEMO — two MacWindow terminals
-       ───────────────────────────────────────────────────────────────────── -->
-  <div class="border-t border-border"></div>
-  <section class="max-w-wrap mx-auto px-6 lg:px-10 py-20">
-    <p class="sec-label mb-4">Demo</p>
-    <h2 class="text-[2rem] font-semibold tracking-tightest text-cream mb-12">
-      Watch it deploy.
-    </h2>
-
-    <div class="space-y-6">
-      <MacWindow title="seed@velocitee — deploy" pulse>
-        <span class="tl2" style="animation-delay:0.2s"><span class="tp">$</span> <span class="tc">velocitee deploy --config velocitee.yml</span></span>
-        <span class="tl2" style="animation-delay:0.6s"><span class="ti">→</span> reading config <span class="td">velocitee.yml</span></span>
-        <span class="tl2" style="animation-delay:1.0s"><span class="ti">→</span> provisioner <span class="tb">velocitee-native</span> selected</span>
-        <span class="tl2" style="animation-delay:1.4s"><span class="tok">✓</span> VME complete — proxmox-01 provisioned <span class="td">[4m 12s]</span></span>
-        <span class="tl2" style="animation-delay:1.8s"><span class="tb">▶</span> VNE starting — deploying OPNsense on proxmox-01</span>
-        <span class="tl2" style="animation-delay:2.2s"><span class="tok">✓</span> VLANs up — servers:10 clients:20 mgmt:99</span>
-        <span class="tl2" style="animation-delay:2.6s"><span class="tok">✓</span> verification passed <span class="td">— manifest written</span><span class="cur" style="animation-delay:3.2s; opacity:0;"></span></span>
-        <Fragment slot="statusbar">
-          <span class="sb-g">● live</span>
-          <span class="sb-sep">|</span>
-          <span class="sb-b">VNE</span><span>deploying</span>
-          <span class="sb-sep">|</span>
-          <span>6m 44s</span>
-          <span class="sb-sep">|</span>
-          <span>apache 2.0</span>
-        </Fragment>
-      </MacWindow>
-
-      <MacWindow title="velocitee — verify.py" bodyClass="!leading-[1.9]">
-        <span class="tl2" style="animation-delay:0.1s"><span class="td">────────────────────────────────────────</span></span>
-        <span class="tl2" style="animation-delay:0.3s"><span class="tb"> VNE Verification Gate</span></span>
-        <span class="tl2" style="animation-delay:0.5s"><span class="td">────────────────────────────────────────</span></span>
-        <span class="tl2" style="animation-delay:0.8s"><span class="tok"> PASS</span>  OPNsense API reachable         <span class="td">200 OK</span></span>
-        <span class="tl2" style="animation-delay:1.1s"><span class="tok"> PASS</span>  DNS resolving                 <span class="td">cloudflare.com → 104.16.x.x</span></span>
-        <span class="tl2" style="animation-delay:1.4s"><span class="tok"> PASS</span>  Internet egress               <span class="td">curl 1.1.1.1 → 204ms</span></span>
-        <span class="tl2" style="animation-delay:1.7s"><span class="tok"> PASS</span>  VLAN interfaces up            <span class="td">vlan10 vlan20 vlan99</span></span>
-        <span class="tl2" style="animation-delay:2.0s"><span class="td">────────────────────────────────────────</span></span>
-        <span class="tl2" style="animation-delay:2.3s"><span class="tok">✓</span> all checks passed — writing <span class="tb">vne/output/manifest.json</span><span class="cur" style="animation-delay:2.8s; opacity:0;"></span></span>
-        <Fragment slot="statusbar">
-          <span class="sb-g">● 4/4 passed</span>
-          <span class="sb-sep">|</span>
-          <span>no failures</span>
-          <span class="sb-sep">|</span>
-          <span class="sb-b">VSE</span><span>ready</span>
-        </Fragment>
-      </MacWindow>
+  <!-- ── Pipeline ──────────────────────────────────────────────────────── -->
+  <section class="band band-raised">
+    <div class="wrap py-14">
+      <p class="eyebrow">Architecture</p>
+      <h2 class="mt-2 text-[1.6rem]">Four engines, one pipeline</h2>
+      <p class="mt-3 mb-8 text-body max-w-[60ch]">
+        Two are built and usable today. Two are design intent with no code behind
+        them yet, and are marked as such here and everywhere else.
+      </p>
+      <Pipeline />
     </div>
   </section>
 
-  <!-- ─────────────────────────────────────────────────────────────────────
-       FEATURES
-       ───────────────────────────────────────────────────────────────────── -->
-  <div class="border-t border-border bg-surface/30">
-    <section class="max-w-wrap mx-auto px-6 lg:px-10 py-20">
-      <p class="sec-label mb-4">Why velocitee</p>
-      <h2 class="text-[2rem] font-semibold tracking-tightest text-cream mb-12">
-        Built for orgs with no IT team
-      </h2>
+  <!-- ── Honest status ─────────────────────────────────────────────────── -->
+  <section class="band" id="state">
+    <div class="wrap py-14">
+      <p class="eyebrow">Project state</p>
+      <h2 class="mt-2 text-[1.6rem]">What actually works today</h2>
+      <p class="mt-3 text-body max-w-[64ch]">
+        Velocitee Vector is at 0.1.0. Both implemented engines are alpha: they run,
+        they have been used against real hardware, and their primary execution paths
+        are not yet covered by automated tests. Here is the same picture the
+        repository gives you.
+      </p>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-border border border-border">
-        {features.map((f) => (
-          <div class="bg-surface p-8 relative overflow-hidden hover:bg-surface2 transition-colors group">
-            <div class="absolute top-0 left-0 right-0 h-px opacity-0 group-hover:opacity-100 transition-opacity"
-                 style="background: linear-gradient(90deg, var(--v-blue), transparent);"></div>
-            <div class="font-mono text-[0.65rem] uppercase tracking-[0.15em] text-blue mb-4 flex items-center gap-2">
-              <span class="inline-block w-[18px] h-[18px] border border-blue-lo bg-blue-dim shrink-0"></span>
-              <span>{f.tag}</span>
-            </div>
-            <h3 class="font-semibold text-[0.95rem] text-cream mb-2 -tracking-[0.01em]">{f.title}</h3>
-            <p class="text-[0.82rem] text-muted leading-[1.65]">{f.body}</p>
+      <div class="mt-8 grid lg:grid-cols-2 gap-5">
+        <div class="card">
+          <h3 class="font-mono text-2xs uppercase tracking-[0.11em] text-ok mb-3">Works, and is tested</h3>
+          <ul class="space-y-2 text-[0.88rem]">
+            <li>PXE boot and unattended install of Proxmox VE or Ubuntu Server</li>
+            <li>OPNsense deployment on Proxmox with VLANs, DHCP, DNS and a baseline firewall</li>
+            <li>Read-only discovery and{" "}<code class="font-mono text-2xs">vne join</code>{" "}against an existing network</li>
+            <li>The verification gate, and the refusal to write a manifest when it fails</li>
+            <li>JSON-Schema validation of every handoff manifest</li>
+            <li>The OPNsense and Proxmox REST clients, including their retry and TLS policy</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 class="font-mono text-2xs uppercase tracking-[0.11em] text-alpha mb-3">Not covered by tests</h3>
+          <ul class="space-y-2 text-[0.88rem]">
+            <li>Most of the VME command surface — boot orchestration, initrd patching, install monitoring</li>
+            <li>The interactive{" "}<code class="font-mono text-2xs">vme setup</code>{" "}wizard</li>
+            <li>The live execution path of{" "}<code class="font-mono text-2xs">velocitee-native</code>{" "}against real appliances</li>
+            <li>The raw-socket half of discovery: passive listening, active scanning, OS fingerprinting</li>
+          </ul>
+          <p class="mt-4 text-2xs text-muted">
+            These paths need hardware, a hypervisor or a live network to exercise.
+            They have been run by hand — that is evidence, not a guarantee.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-5 flex flex-wrap items-center gap-x-8 gap-y-2 border border-line rounded px-5 py-3.5 font-mono text-2xs text-muted">
+        <span><span class="text-heading">{suite.tests}</span> tests passing</span>
+        <span><span class="text-heading">{suite.coverage}%</span> line coverage</span>
+        <span>reproduce with <span class="text-heading">python -m pytest --cov</span></span>
+        <a href="https://github.com/velocit-ee/core#project-status--read-this-first"
+           class="text-accent hover:underline underline-offset-2 ml-auto">Full breakdown →</a>
+      </div>
+
+      <div class="mt-5 card border-alpha/40 bg-alpha-wash">
+        <h3 class="text-[0.95rem] mb-1.5">Two things worth knowing before you rely on this</h3>
+        <ul class="space-y-2 text-[0.88rem]">
+          <li>
+            <strong>The provisioner registry lists more backends than exist.</strong>{" "}
+            <code class="font-mono text-2xs">velocitee-native</code>{" "}and{" "}
+            <code class="font-mono text-2xs">opentofu+ansible</code>{" "}are implemented.
+            Pulumi, Salt, Chef, Puppet, CloudFormation, Bicep, Nix, Helm, Packer and
+            ansible-only are registered names that pass config validation and then
+            refuse to run. They are reserved slots, not options.
+          </li>
+          <li>
+            <strong>VSE and VLE do not exist.</strong> There is no code for them in
+            the repository. The pipeline diagram shows the intended shape, not
+            shipped software.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Scenarios ─────────────────────────────────────────────────────── -->
+  <section class="band band-raised">
+    <div class="wrap py-14">
+      <p class="eyebrow">Who it is for</p>
+      <h2 class="mt-2 text-[1.6rem]">Built around scenarios, not abstractions</h2>
+      <div class="mt-8 grid sm:grid-cols-2 gap-5">
+        {scenarios.map((s) => (
+          <Tile title={s.name}>
+            <p class="text-[0.88rem] leading-relaxed">{s.body}</p>
+          </Tile>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Principles ────────────────────────────────────────────────────── -->
+  <section class="band">
+    <div class="wrap py-14">
+      <p class="eyebrow">How it is built</p>
+      <h2 class="mt-2 text-[1.6rem]">Four commitments</h2>
+      <div class="mt-8 grid sm:grid-cols-2 gap-x-10 gap-y-8">
+        {principles.map((p, i) => (
+          <div>
+            <p class="font-mono text-2xs text-faint mb-1.5">{String(i + 1).padStart(2, "0")}</p>
+            <h3 class="text-[1rem] mb-1.5">{p.title}</h3>
+            <p class="text-[0.88rem] leading-relaxed text-body">{p.body}</p>
           </div>
         ))}
       </div>
-    </section>
-  </div>
+    </div>
+  </section>
+
+  <!-- ── Get involved ──────────────────────────────────────────────────── -->
+  <section class="band band-raised">
+    <div class="wrap py-14">
+      <p class="eyebrow">Get involved</p>
+      <h2 class="mt-2 text-[1.6rem]">It is a small project and it shows</h2>
+      <p class="mt-3 text-body max-w-[62ch]">
+        One maintainer, a handful of contributors, and two engines that need the
+        kind of hammering only other people's hardware provides. Bug reports from a
+        failed run are worth more right now than feature requests.
+      </p>
+      <div class="mt-7 grid sm:grid-cols-3 gap-5">
+        <Tile title="Report a problem" href="https://github.com/velocit-ee/core/issues">
+          <p class="text-[0.88rem] leading-relaxed">
+            Issue templates for bugs, features and hardware compatibility. Failed
+            provisioning runs are especially useful — attach the log.
+          </p>
+        </Tile>
+        <Tile title="Read the code" href="https://github.com/velocit-ee/core">
+          <p class="text-[0.88rem] leading-relaxed">
+            Around 19,000 lines of Python across the engines and the shared library.
+            All of it is Apache 2.0.
+          </p>
+        </Tile>
+        <Tile title="Report a vulnerability" href="https://github.com/velocit-ee/.github/blob/main/SECURITY.md">
+          <p class="text-[0.88rem] leading-relaxed">
+            security@velocit.ee, acknowledged within 72 hours. Good-faith research on
+            this site is explicitly permitted.
+          </p>
+        </Tile>
+      </div>
+    </div>
+  </section>
 </Base>

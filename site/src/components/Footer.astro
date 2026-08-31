@@ -1,23 +1,86 @@
 ---
+import Wordmark from "./Wordmark.astro";
 const year = new Date().getUTCFullYear();
-const links = [
-  { href: "https://github.com/velocit-ee",       label: "GitHub",     external: true },
-  { href: "https://docs.velocit.ee/",            label: "Docs",       external: true },
-  { href: "https://www.apache.org/licenses/LICENSE-2.0", label: "Apache 2.0", external: true },
-  { href: "/contact",                            label: "Contact" },
+
+// The legal column is not optional garnish. The imprint and the privacy notice
+// are legally required to be reachable from every page of a site operated from
+// Germany, and the previous footer linked to neither — both pages existed and
+// nothing on the site pointed at them.
+const columns = [
+  {
+    title: "Project",
+    links: [
+      { href: "/engines",  label: "Engines" },
+      { href: "/about",    label: "About" },
+      { href: "/blog",     label: "Blog" },
+      { href: "/contact",  label: "Contact" },
+    ],
+  },
+  {
+    title: "Documentation",
+    links: [
+      { href: "https://docs.velocit.ee/",                  label: "Docs home",   external: true },
+      { href: "https://docs.velocit.ee/getting-started/",  label: "Get started", external: true },
+      { href: "https://docs.velocit.ee/contributing/",     label: "Contributing", external: true },
+    ],
+  },
+  {
+    title: "Source",
+    links: [
+      { href: "https://github.com/velocit-ee/core",  label: "velocit-ee/core", external: true },
+      { href: "https://github.com/velocit-ee",       label: "GitHub org",      external: true },
+      { href: "https://github.com/velocit-ee/.github/blob/main/SECURITY.md", label: "Security policy", external: true },
+      { href: "https://www.apache.org/licenses/LICENSE-2.0", label: "Apache 2.0", external: true },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { href: "/legal/imprint", label: "Imprint" },
+      { href: "/legal/privacy", label: "Privacy" },
+      { href: "/legal/terms",   label: "Terms" },
+    ],
+  },
 ];
 ---
-<footer class="border-t border-border px-6 lg:px-10 py-6 flex flex-wrap gap-4 items-center justify-between font-mono text-[0.65rem] uppercase tracking-[0.06em] text-dim">
-  <div class="text-blue-hi">velocit.ee</div>
-  <div class="flex gap-6 flex-wrap">
-    {links.map((l) => (
-      <a
-        href={l.href}
-        target={l.external ? "_blank" : undefined}
-        rel={l.external ? "noopener" : undefined}
-        class="text-dim hover:text-muted transition-colors"
-      >{l.label}</a>
-    ))}
+<footer class="bg-ink text-white/60 mt-auto">
+  <div class="wrap py-12">
+    <div class="grid gap-9 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
+      <div>
+        <Wordmark onDark />
+        <p class="mt-3 text-[0.83rem] leading-relaxed max-w-[34ch]">
+          Open-source infrastructure engines for the small organisations that keep
+          their own networks running.
+        </p>
+        <p class="mt-4 font-mono text-2xs text-white/40">
+          Apache&nbsp;2.0 · v0.1.0 · alpha
+        </p>
+      </div>
+
+      {columns.map((col) => (
+        <div>
+          <h2 class="font-mono text-2xs uppercase tracking-[0.11em] text-white/40 mb-3">{col.title}</h2>
+          <ul class="space-y-1.5 text-[0.85rem]">
+            {col.links.map((l) => (
+              <li>
+                <a
+                  href={l.href}
+                  target={"external" in l && l.external ? "_blank" : undefined}
+                  rel={"external" in l && l.external ? "noopener" : undefined}
+                  class="hover:text-white transition-colors"
+                >{l.label}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+
+    <div class="mt-10 pt-6 border-t border-white/10 flex flex-wrap gap-x-6 gap-y-2 items-center justify-between text-2xs text-white/40">
+      <p>© {year} Velocitee. Engine source under Apache License 2.0.</p>
+      <p>
+        Operated from Germany — see the{" "}<a href="/legal/imprint" class="underline underline-offset-2 hover:text-white/70">imprint</a>.
+      </p>
+    </div>
   </div>
-  <div class="whitespace-nowrap">© {year} velocitee</div>
 </footer>

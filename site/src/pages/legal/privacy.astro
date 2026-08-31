@@ -1,65 +1,169 @@
 ---
 import Base from "../../layouts/Base.astro";
-const lastUpdated = "2026-07-19";
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Privacy notice — Art. 13 GDPR.
+//
+// The previous version was an honest, plain-English description of what the
+// site does, but it was not a compliant Art. 13 notice: it named no controller,
+// stated no legal basis for any processing, gave no retention periods, said
+// nothing about the transfer of waitlist addresses to a US processor, and did
+// not mention the right to complain to a supervisory authority or to withdraw
+// consent. Those are mandatory contents, not stylistic extras.
+//
+// The plain-English tone is kept. The missing elements are added.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const lastUpdated = "2026-08-31";
+
+// VERIFY BEFORE LAUNCH: D1 databases have a primary region fixed at creation
+// time and wrangler.toml sets no location_hint, so this cannot be read from the
+// repo. Confirm it in the Cloudflare dashboard (D1 → velocitee → primary
+// location) and correct this string if it is not in the EU. Saying "EU" when
+// the primary is in North America would make the notice itself inaccurate.
+const D1_REGION = "the European Union";
 ---
-<Base title="privacy — velocit.ee" description="Privacy notice for velocit.ee. What we collect, what we don't, and how to ask us to forget you.">
+<Base
+  title="privacy — velocit.ee"
+  description="Privacy notice for velocit.ee: what we collect, the legal basis for it, how long we keep it, and how to make us delete it."
+>
   <article>
-    <div class="mx-auto max-w-wrap px-6 lg:px-10 py-16">
-      <p class="label">// legal</p>
-      <h1 class="mt-3 font-mono text-4xl text-cream tracking-tightest">privacy notice</h1>
-      <p class="mt-3 text-2xs font-mono text-muted">last updated · {lastUpdated}</p>
+    <div class="wrap py-14">
+      <p class="eyebrow">Legal</p>
+      <h1 class="mt-2 text-[2rem]">Privacy notice</h1>
+      <p class="mt-2 font-mono text-2xs text-muted">last updated · {lastUpdated}</p>
 
-      <section class="mt-10 prose">
-        <h2>What we collect</h2>
+      <section class="mt-9 prose">
         <p>
-          velocit.ee is a marketing site for an open-source project. We are deliberately
-          minimal in what we collect:
+          velocit.ee is the website of an open-source project. There is no
+          product account, no analytics, and no advertising. The only personal
+          data we hold is what you hand us on purpose: a waitlist address, or a
+          contact-form message.
+        </p>
+
+        <h2>Who is responsible</h2>
+        <p>
+          The controller for the processing described here, within the meaning
+          of Art. 4(7) GDPR, is the operator named in our <a href="/legal/imprint">imprint</a>. Reach us for any privacy matter
+          at <a href="mailto:legal@velocit.ee">legal@velocit.ee</a>.
+        </p>
+        <p>
+          We are below the threshold that would require a designated data
+          protection officer under Art. 37 GDPR and § 38 BDSG, so there is not
+          one. Privacy mail is read by the operator directly.
+        </p>
+
+        <h2>What we process, why, and on what basis</h2>
+
+        <h3>Waitlist address</h3>
+        <ul>
+          <li><strong>Data:</strong> your email address, plus the timestamp and the page you signed up from.</li>
+          <li><strong>Purpose:</strong> to email you when the project reaches a milestone worth telling you about.</li>
+          <li><strong>Legal basis:</strong> your consent, Art. 6(1)(a) GDPR. You give it by submitting the form; you can withdraw it at any time, and withdrawal does not affect anything sent beforehand.</li>
+          <li><strong>Retention:</strong> until you unsubscribe or ask us to delete it, and in any case no longer than 24 months after the last email you opened or clicked. Addresses that go that long without engagement are deleted rather than kept indefinitely.</li>
+          <li><strong>Required?</strong> No. Nothing on this site requires you to give us an address; the waitlist is optional and the project is fully usable without it.</li>
+        </ul>
+
+        <h3>Contact form</h3>
+        <ul>
+          <li><strong>Data:</strong> your name, email address, optional organisation, and the message you write.</li>
+          <li><strong>Purpose:</strong> to read your message and reply to it.</li>
+          <li><strong>Legal basis:</strong> Art. 6(1)(b) GDPR where your message concerns steps taken at your request before or under a contract, and otherwise our legitimate interest in answering people who write to us, Art. 6(1)(f) GDPR.</li>
+          <li><strong>Retention:</strong> messages live in the <code>inquiries@velocit.ee</code> mailbox. Routine correspondence is deleted after 12 months. Where a message forms part of a contractual or accounting record, German statutory retention periods (§ 257 HGB, § 147 AO — six or ten years) override that, and we keep it for as long as those require and no longer.</li>
+        </ul>
+
+        <h3>Hashed IP addresses</h3>
+        <ul>
+          <li><strong>Data:</strong> an HMAC-SHA-256 hash of your IP address, computed with a secret salt. The raw address is never written to disk.</li>
+          <li><strong>Purpose:</strong> rate-limiting the forms and locking out brute-force attempts against the admin login.</li>
+          <li><strong>Legal basis:</strong> our legitimate interest in keeping the site available and free of abuse, Art. 6(1)(f) GDPR. We balanced this against your interests by hashing rather than storing the address, which is why the salt exists.</li>
+          <li><strong>Retention:</strong> rate-limit records are pruned after 24 hours.</li>
+        </ul>
+
+        <h3>Server logs</h3>
+        <ul>
+          <li><strong>Data:</strong> request metadata processed by Cloudflare to serve and secure the site.</li>
+          <li><strong>Purpose:</strong> debugging, and handling abuse.</li>
+          <li><strong>Legal basis:</strong> Art. 6(1)(f) GDPR.</li>
+          <li><strong>Retention:</strong> 30 days.</li>
+        </ul>
+
+        <h2>What we don't do</h2>
+        <p>
+          No analytics. No tracking pixels. No advertising identifiers. No
+          cross-site fingerprinting. We do not sell or rent our mailing list, and
+          we do not share your data with anyone not named below. There are no
+          cookies set by this site, which is why you are not being asked to
+          dismiss a consent banner.
+        </p>
+        <p>
+          There is no automated decision-making and no profiling within the
+          meaning of Art. 22 GDPR.
+        </p>
+
+        <h2>Who else processes your data</h2>
+        <p>
+          Each of the following acts as our processor under Art. 28 GDPR, under
+          a data processing agreement:
         </p>
         <ul>
           <li>
-            <strong>Waitlist email addresses</strong>, when you give them to us. Stored in a
-            Cloudflare D1 database located in the EU. Used to email you when we have something
-            relevant to share.
+            <strong>Cloudflare</strong> — hosts this site (Cloudflare Workers),
+            stores the waitlist (Cloudflare D1, primary region {D1_REGION}), and
+            provides the Turnstile bot check on our forms. Turnstile is the only
+            third-party script on the site; it runs on the form pages, sets no
+            tracking cookie, and does not follow you across sites.
           </li>
           <li>
-            <strong>Contact form submissions</strong> — the message contents you send, plus your
-            email address so we can reply. Routed to <code>inquiries@velocit.ee</code> and stored
-            in that mailbox.
-          </li>
-          <li>
-            <strong>Hashed IPs</strong> for rate-limiting. We hash incoming IP addresses with HMAC-SHA-256
-            before storing them. Raw IPs never hit disk.
-          </li>
-          <li>
-            <strong>Aggregate request logs</strong>, kept for 30 days for debugging and abuse handling. No tracking cookies.
+            <strong>Resend</strong> — sends our email: waitlist announcements,
+            contact-form delivery, and signup notifications.
           </li>
         </ul>
 
-        <h2>What we don’t collect</h2>
+        <h2>Transfers outside the EU</h2>
         <p>
-          No analytics. No tracking pixels. No advertising IDs. We don't fingerprint visitors,
-          we don't sell mailing lists, and we don't share data with anyone we haven't told you
-          about below. The only third-party script on this site is Cloudflare Turnstile, loaded
-          on pages with forms to keep bots out — it does not track you across sites.
+          Resend is a US provider, so sending email involves a transfer of your
+          address to the United States. That transfer rests on the European
+          Commission's <a href="https://commission.europa.eu/law/law-topic/data-protection/international-dimension-data-protection/eu-us-data-privacy-framework_en">EU–US
+          Data Privacy Framework</a> adequacy decision where the provider is
+          certified under it, and otherwise on Standard Contractual Clauses
+          under Art. 46(2)(c) GDPR. Cloudflare likewise processes some request
+          metadata outside the EU on the same footing.
         </p>
-
-        <h2>Who we share data with</h2>
-        <ul>
-          <li><strong>Resend</strong> — for sending email (waitlist updates, contact form replies, transactional notifications).</li>
-          <li><strong>Cloudflare</strong> — hosts this site and its database (Cloudflare Workers + D1) and provides the Turnstile spam protection on our forms. They process request metadata to serve and secure the site.</li>
-        </ul>
-        <p>That's it. No analytics providers, no ad networks, no third-party "consent management".</p>
 
         <h2>Your rights</h2>
+        <p>Under the GDPR you have the right to:</p>
+        <ul>
+          <li><strong>Access</strong> (Art. 15) — get a copy of everything we hold on you.</li>
+          <li><strong>Rectification</strong> (Art. 16) — have anything wrong corrected.</li>
+          <li><strong>Erasure</strong> (Art. 17) — have it deleted.</li>
+          <li><strong>Restriction</strong> (Art. 18) — have us hold it but stop using it.</li>
+          <li><strong>Portability</strong> (Art. 20) — receive it in a machine-readable form.</li>
+          <li><strong>Object</strong> (Art. 21) — object to processing we base on legitimate interests, including on grounds relating to your particular situation.</li>
+          <li><strong>Withdraw consent</strong> (Art. 7(3)) — at any time, for anything we do on the basis of consent. Every email we send carries a one-click unsubscribe link, and that is a withdrawal.</li>
+        </ul>
         <p>
-          velocit.ee operates from Germany — the GDPR applies. You can ask us to delete your data,
-          export everything we have on you, or correct anything that's wrong, by emailing
-          <a href="mailto:inquiries@velocit.ee">inquiries@velocit.ee</a>. We aim to reply within 7 days.
+          Email <a href="mailto:legal@velocit.ee">legal@velocit.ee</a> to
+          exercise any of these. We aim to answer within seven days; the legal
+          maximum under Art. 12(3) GDPR is one month, extensible by two further
+          months for complex requests, and we will tell you if we need it.
         </p>
 
-        <h2>Contact for privacy questions</h2>
+        <h2>Complaints</h2>
         <p>
-          <a href="mailto:legal@velocit.ee">legal@velocit.ee</a>.
+          If you think we have handled your data unlawfully, you have the right
+          under Art. 77 GDPR to complain to a data protection supervisory
+          authority — in the EU member state where you live, where you work, or
+          where the alleged infringement took place. You do not have to come to
+          us first, though we would rather you did, because we can usually fix
+          it faster than a regulator can.
+        </p>
+
+        <h2>Changes to this notice</h2>
+        <p>
+          We will update this page when what we do changes. The date at the top
+          always reflects the current version, and material changes are
+          announced on the project's GitHub organisation.
         </p>
       </section>
     </div>

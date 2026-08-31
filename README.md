@@ -1,12 +1,12 @@
 # velocit-ee/web
 
-The velocit.ee marketing site and waitlist backend.
+The Velocitee website and its waitlist/contact backend.
 
 ```
 status:    live at velocit.ee (Cloudflare Worker + D1)
 frontend:  Astro 7 + Tailwind 3 (./site)
 backend:   Cloudflare Worker + D1 (./worker)
-local dev: Express on Node 22 (./server.js) still works for offline hacking
+alt:       Express + Postgres (./server.js) — self-hostable, kept at parity
 license:   MIT
 staging:   https://velocitee-web.finley-karras.workers.dev
 ```
@@ -20,138 +20,122 @@ A two-layer monorepo:
 ```
 web/
   site/              ← Astro project (multi-page site, builds to site/dist)
-  routes/            ← Express API routes
-  middleware/        ← validation, rate-limit, auth
-  server.js          ← serves site/dist statically + handles /api/*
+  worker/            ← Cloudflare Worker: the production API + admin surface
+  routes/            ← Express API routes  ┐
+  middleware/        ← validation, rate-limit, auth, Turnstile, client IP
+  db/                ← Postgres pool + schema                              ├ the Express deployment
+  server.js          ← serves site/dist statically + handles /api/*        ┘
+  test/              ← node:test suites for both backends and the built site
   setup.sh           ← idempotent VM provisioning script
   ecosystem.config.js← PM2 config
 ```
 
-**Why both?** Astro is a static-site generator — fast, distinctive, multi-page.
-Express handles the dynamic bits the static site can't: the waitlist endpoint,
-the contact form, the admin dashboard, the health probe.
+**Why two backends?** The Worker is production. The Express implementation is a
+self-hostable alternative for anyone who would rather run this on their own VM
+than on Cloudflare — which, given what the project is about, is a reasonable
+thing to want.
 
-Express in production serves the Astro build under `/` and the API under
-`/api/*`. There is no SPA hydration — every page is a real HTML file.
+They are kept at **behavioural parity**, and that parity is tested: the suite in
+`test/worker.test.mjs` asserts the Worker's validation and CSV encoding match
+`middleware/validate.js` and `routes/admin.js` case for case. Both enforce the
+same rate limits, the same admin lockout, the same Turnstile verification, and
+the same hashing of client IPs.
+
+---
+
+## Running it
+
+```bash
+npm install
+npm run build          # installs + builds the Astro site into site/dist
+npm test               # unit tests + assertions against the built site
+
+npm start              # Express on 127.0.0.1:3000
+npx wrangler dev       # the Worker, locally
+npx wrangler deploy    # deploy the Worker
+```
+
+`npm test` needs `site/dist` for the site assertions; it skips them with a clear
+message if you have not built yet.
 
 ---
 
 ## Pages (in `site/src/pages/`)
 
-| Route                | Purpose                                          |
-|----------------------|--------------------------------------------------|
-| `/`                  | Landing — hero, problem, how-it-works, principles, CTA |
-| `/engines`           | Pipeline overview — all four engines              |
-| `/engines/vme`       | VME — metal · live                                |
-| `/engines/vne`       | VNE — network · live (initial)                    |
-| `/engines/vse`       | VSE — services · planned, with waitlist           |
-| `/engines/vle`       | VLE — lifecycle · planned                         |
-| `/pricing`           | Tier comparison + FAQ                             |
-| `/about`             | Mission, team, principles, roadmap                |
-| `/blog`              | Blog index (content collection in `site/src/content/blog/`) |
-| `/blog/<slug>`       | Individual posts (Markdown / MDX)                 |
-| `/contact`           | Contact form (POSTs `/api/contact`)               |
-| `/legal/privacy`     | Privacy notice                                    |
-| `/legal/terms`       | Terms of use                                      |
-| `/404`               | Custom 404                                        |
+| Route | Purpose |
+|---|---|
+| `/` | What Velocitee is, the pipeline, and what actually works today |
+| `/engines` | All four engines with their real status |
+| `/engines/vme` | VME — metal · alpha |
+| `/engines/vne` | VNE — network · alpha |
+| `/engines/vse` | VSE — services · planned, unimplemented |
+| `/engines/vle` | VLE — lifecycle · planned, unimplemented |
+| `/about` | Mission, maintainer, the maturity ladder, roadmap, funding |
+| `/blog` | Blog index (content collection in `site/src/content/blog/`) |
+| `/blog/<slug>` | Individual posts |
+| `/contact` | Contact form (POSTs `/api/contact`) |
+| `/legal/imprint` | Imprint — § 5 DDG. **Has placeholder fields; see below.** |
+| `/legal/privacy` | Privacy notice — Art. 13 GDPR |
+| `/legal/terms` | Terms of use |
+| `/404` | Custom 404 |
 
-The Astro project pulls brand tokens (palette, fonts, voice) from
-`velocit-ee/.github/profile/BRAND.md` — keep them in sync.
-
----
-
-## API surface
-
-| Endpoint        | Method | Purpose |
-|-----------------|--------|---------|
-| `/api/waitlist` | POST   | Waitlist signup; rate-limited 3/15min/IP |
-| `/api/contact`  | POST   | Contact form to inquiries@velocit.ee; rate-limited 2/hr/IP |
-| `/admin`        | GET    | Admin dashboard (HTTP basic auth, bcrypt-hashed) |
-| `/health`       | GET    | Health probe |
+There is deliberately **no pricing page**. Nothing is for sale.
 
 ---
 
-## Local development
+## Before this goes live again
+
+- [ ] **Fill in the imprint.** `site/src/pages/legal/imprint.astro` has
+      `FILL_ME` placeholders for the postal address and phone number. The page
+      renders a warning banner and sets `noindex` while any field is
+      unfilled — but it must not be published to a public audience incomplete.
+      An Impressum is legally required for a site operated from Germany, and a
+      missing or incomplete one is directly actionable.
+- [ ] **Verify the D1 region.** `site/src/pages/legal/privacy.astro` states the
+      database's primary region. `wrangler.toml` sets no `location_hint`, so
+      that cannot be read from the repo — confirm it in the Cloudflare dashboard
+      and correct the string if it is not in the EU.
+- [ ] **Have a lawyer read the three legal pages.** They are careful drafts, not
+      legal advice.
+
+---
+
+## Design
+
+Tokens live in `site/src/styles/global.css` and are mirrored into Tailwind in
+`site/tailwind.config.mjs`. The brand rules — palette, type, voice, the
+maturity ladder, and the honesty rules the site is held to — are in
+[`velocit-ee/.github/profile/BRAND.md`](https://github.com/velocit-ee/.github/blob/main/profile/BRAND.md).
+Keep them in sync.
+
+Engine status on the site is mirrored from `engines.json` in `velocit-ee/core`
+into `site/src/data/engines.ts`. **`engines.json` is the source of truth** —
+change it there and mirror, never the other way round.
+
+There is **no logo and no favicon** yet, deliberately — see the brand guide's
+brand-mark section for what to do when there is one. The identity is the
+wordmark in `site/src/components/Wordmark.astro`, and every surface renders it
+through that component.
+
+---
+
+## Tests
 
 ```bash
-# 1. Express deps
-npm install
-
-# 2. Astro deps + build
-npm run build           # site/dist is what Express serves
-
-# 3. Run the server
-cp .env.example .env    # fill in resend key, db connection, admin pw hash
-node server.js          # http://127.0.0.1:3000
+npm test
 ```
 
-For Astro-only iteration (no API):
+| Suite | Covers |
+|---|---|
+| `test/validate.test.js` | Express request validation, the honeypot |
+| `test/clientIp.test.js` | CF-Connecting-IP trust and the rate-limit key |
+| `test/auth.test.js` | Admin basic auth and the failed-attempt lockout |
+| `test/turnstile.test.js` | Turnstile verification, including failing closed |
+| `test/admin.test.js` | HTML escaping and CSV formula neutralisation |
+| `test/worker.test.mjs` | Worker validation/encoding parity with Express |
+| `test/site.test.mjs` | Legal-link reachability, and the honesty claims |
 
-```bash
-npm run site:dev        # http://127.0.0.1:4321 — live reload
-```
-
----
-
-## Deployment — Cloudflare Workers (target platform)
-
-The site is a single Worker: the Astro build is served from the static
-assets binding at the edge; `/api/*`, `/health`, and `/admin` run the
-handler in `worker/index.js`. The waitlist lives in D1 (region EEUR).
-Rate limiting is D1-backed (same windows as the old Express middleware);
-Turnstile verification activates when `TURNSTILE_SECRET_KEY` is set.
-
-```bash
-npm run build                                                  # Astro → site/dist
-npx wrangler d1 execute velocitee --remote --file worker/schema.sql   # once / idempotent
-npx wrangler deploy                                            # → workers.dev (staging)
-```
-
-Secrets (set once per environment via `npx wrangler secret put <NAME>`):
-`IP_HASH_SALT`, `ADMIN_USER`, `ADMIN_TOKEN`, `RESEND_API_KEY`,
-`RESEND_AUDIENCE_ID`, `NOTIFY_PERSONAL_EMAIL`, `TURNSTILE_SECRET_KEY`.
-
-Admin auth is HTTP Basic against `ADMIN_USER`/`ADMIN_TOKEN` (a long random
-token, compared constant-time). At production cutover, put Cloudflare
-Access in front of `/admin` as the primary gate.
-
-**Production cutover status** (2026-07-19):
-1. ~~Turnstile widget for velocit.ee; secret set; widget wired into the two forms~~ done
-2. ~~Production secrets (`IP_HASH_SALT`, `ADMIN_USER`/`ADMIN_TOKEN`)~~ done —
-   `RESEND_API_KEY` still pending (contact form returns 503 until set)
-3. ~~Attach `velocit.ee` + `www.velocit.ee` custom domains~~ declared in
-   `wrangler.toml` (`routes`), applied by `npx wrangler deploy`
-4. Final export of the VM's waitlist → import into D1 (VM DB is frozen
-   after cutover, so this can happen any time before decommission)
-5. ~~Access policy for `/admin`~~ replaced by in-worker failed-attempt
-   lockout (Zero Trust needs billing setup; revisit if that changes)
-6. Decommission: revoke tunnel token, archive an encrypted final DB dump,
-   retire the VM
-
-## Deployment — legacy VM (retired at cutover)
-
-The previous production ran on a dedicated Proxmox VM (Ubuntu 24.04,
-PM2 + systemd, PostgreSQL 16, Cloudflare Tunnel) provisioned by
-`setup.sh`. That path is retired; `setup.sh` and `server.js` remain for
-local/offline development only.
-
----
-
-## Security
-
-- Tight CSP via `site/public/_headers` (served by the assets binding) —
-  self-hosted fonts; the only external origin is
-  `challenges.cloudflare.com` for Turnstile.
-- Turnstile (managed, interaction-only) on the waitlist + contact forms;
-  the Worker verifies tokens server-side when `TURNSTILE_SECRET_KEY` is set.
-- Rate limits — 3/15min on `/api/waitlist`, 2/hr on `/api/contact`,
-  D1-backed so they survive deploys.
-- IPs are HMAC-SHA-256-hashed before storage; raw IPs never hit disk.
-- Admin is HTTP Basic against `ADMIN_USER`/`ADMIN_TOKEN` secrets
-  (constant-time compare), with a failed-attempt lockout: 10 wrong
-  guesses per IP in 15 minutes returns 429. Cloudflare Access would be a
-  nice extra layer but requires Zero Trust billing setup.
-- No origin server: the Worker and D1 are the whole production surface.
-
-See [BRAND.md](https://github.com/velocit-ee/.github/blob/main/profile/BRAND.md)
-for design and tone standards.
+The site suite is the interesting one: it fails the build if any page loses its
+imprint or privacy link, if a price reappears, if an engine is described as
+stable, or if the site demonstrates a command that does not exist. Those are all
+mistakes this repository has actually made.

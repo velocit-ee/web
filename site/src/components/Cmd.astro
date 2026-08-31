@@ -1,0 +1,27 @@
+---
+// A block of real terminal content — commands you can actually run, or output a
+// run actually produced. Static, selectable, horizontally scrollable.
+//
+// It replaces the animated Terminal component, which staged a fake
+// `velocitee deploy --config velocitee.yml` walkthrough. No such command
+// exists: the console scripts are `vme`, `vne` and `velocitee-discover`.
+//
+// The content arrives as a `code` string rather than through a slot. Slot
+// children are authored outside the `<pre>`, so Astro's compiler collapses
+// their whitespace and every line of a multi-line command ends up run
+// together. A string keeps its newlines.
+//
+// `code` is trusted authored markup, never user input — it is only ever a
+// literal in a page under src/.
+interface Props {
+  code: string;
+  /** Optional label above the block, e.g. what the commands are for. */
+  label?: string;
+  class?: string;
+}
+const { code, label, class: className = "" } = Astro.props;
+---
+<div class={className}>
+  {label && <p class="font-mono text-2xs text-faint mb-1.5">{label}</p>}
+  <pre class="cmd"><code set:html={code.trim()} /></pre>
+</div>

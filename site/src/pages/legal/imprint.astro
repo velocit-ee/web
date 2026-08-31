@@ -1,0 +1,127 @@
+---
+import Base from "../../layouts/Base.astro";
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Impressum / legal notice — § 5 DDG (the successor to § 5 TMG) and § 18 MStV.
+//
+// This page is legally REQUIRED for a site operated from Germany that is not
+// purely private, and its absence is the single largest legal exposure the
+// site had: a missing or incomplete Impressum is directly actionable by
+// competitors and Abmahnung firms under the UWG, and the site was previously
+// running without one at all.
+//
+// The fields below marked FILL_ME are the ones only the operator can supply.
+// They render as a loud placeholder rather than being silently omitted,
+// because an Impressum that is quietly incomplete is worse than one that is
+// obviously unfinished — the former ships, the latter gets fixed.
+//
+// A postal address is mandatory and cannot be a PO box. If you do not want
+// your home address public, the usual routes are a c/o business address or a
+// Ladungsfähige Anschrift service.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const FILL_ME = "[ TO BE COMPLETED BEFORE LAUNCH ]";
+
+const operator = {
+  name: "Finley Karras",
+  street: FILL_ME,        // e.g. "Musterstraße 1"
+  postcode: FILL_ME,      // e.g. "10115"
+  city: FILL_ME,          // e.g. "Berlin"
+  country: "Germany",
+  email: "legal@velocit.ee",
+  phone: FILL_ME,         // § 5 DDG requires a second fast contact route
+                          // alongside email; a phone number is the safe choice.
+  vatId: null,            // § 27a UStG — only if VAT-registered.
+                          // Leave null for a Kleinunternehmer under § 19 UStG.
+};
+
+const lastUpdated = "2026-08-31";
+const incomplete = Object.values(operator).includes(FILL_ME);
+---
+<Base
+  title="imprint — velocit.ee"
+  description="Legal notice and operator details for velocit.ee under § 5 DDG."
+  noindex={incomplete}
+>
+  <article>
+    <div class="wrap py-14">
+      <p class="eyebrow">Legal</p>
+      <h1 class="mt-2 text-[2rem]">Imprint</h1>
+      <p class="mt-2 font-mono text-2xs text-muted">
+        Angaben gemäß § 5 DDG · last updated · {lastUpdated}
+      </p>
+
+      {incomplete && (
+        <p class="mt-7 border border-alpha bg-alpha-wash text-alpha px-4 py-3 font-mono text-2xs">
+          This imprint is incomplete. The site must not be published to a public
+          audience until every field below is filled in.
+        </p>
+      )}
+
+      <section class="mt-9 prose">
+        <h2>Operator</h2>
+        <p>
+          This site is operated by a private individual, not an incorporated
+          company. There is no commercial register entry and no managing
+          director to name.
+        </p>
+        <p>
+          {operator.name}<br />
+          {operator.street}<br />
+          {operator.postcode} {operator.city}<br />
+          {operator.country}
+        </p>
+
+        <h2>Contact</h2>
+        <p>
+          Email: <a href={`mailto:${operator.email}`}>{operator.email}</a><br />
+          Telephone: {operator.phone}
+        </p>
+        <p>
+          General enquiries reach us faster at <a href="mailto:inquiries@velocit.ee">inquiries@velocit.ee</a>.
+          Security reports go to <a href="mailto:security@velocit.ee">security@velocit.ee</a> — see the <a href="https://github.com/velocit-ee/.github/blob/main/SECURITY.md">security policy</a>.
+        </p>
+
+        <h2>Responsible for editorial content</h2>
+        <p>
+          Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV:<br />
+          {operator.name}, address as above.
+        </p>
+
+        {operator.vatId && (
+          <>
+            <h2>VAT identification number</h2>
+            <p>Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: {operator.vatId}</p>
+          </>
+        )}
+
+        <h2>Online dispute resolution</h2>
+        <p>
+          The European Commission's online dispute resolution platform closed in
+          July 2025 and there is no successor to link to. We are not obliged to
+          participate in dispute resolution proceedings before a consumer
+          arbitration board, and we do not do so voluntarily.
+        </p>
+
+        <h2>Liability for links</h2>
+        <p>
+          This site links to external sites we do not control. Responsibility
+          for their content rests with their respective operators. We checked
+          the linked pages for unlawful content when the links were added and
+          found none; we do not monitor them on an ongoing basis without a
+          concrete indication of an infringement. Tell us about one and we will
+          remove the link promptly.
+        </p>
+
+        <h2>Copyright</h2>
+        <p>
+          The content of this website is our own work unless stated otherwise.
+          The Velocitee engine source code is a separate matter: it is licensed
+          under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache
+          License 2.0</a>, and that licence — not this notice — governs what you
+          may do with it.
+        </p>
+      </section>
+    </div>
+  </article>
+</Base>

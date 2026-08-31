@@ -1,56 +1,95 @@
-/* velocit.ee — global styles
+/* Velocitee — global styles
  *
- * Two layers:
- *   1. CSS custom properties (`--v-*`) mirror the Tailwind tokens. Used in
- *      places where Tailwind utility classes aren't ergonomic (canvas paint,
- *      ::selection, inline gradients, etc.).
- *   2. Reusable component classes (.mac-window, .pill, .pipe-node, …) too
- *      dense to write as Tailwind utilities every time.
+ * Structure:
+ *   1. Tokens. Light is the source of truth; the dark block below redefines
+ *      only the values, never the roles, so every component works in both.
+ *   2. Base element styles.
+ *   3. A small set of component classes for patterns too dense to repeat as
+ *      utilities: status chips, the command block, the engine table, prose.
+ *
+ * There is deliberately no animation here beyond focus and hover transitions.
+ * The previous stylesheet had six keyframe animations running on page load —
+ * pulsing LEDs, typing terminals, sliding hero text. They were the loudest
+ * signal that this was a landing page rather than a project site.
  */
 
-@import "@fontsource/jetbrains-mono/400.css";
-@import "@fontsource/jetbrains-mono/500.css";
-@import "@fontsource/jetbrains-mono/600.css";
-@import "@fontsource/space-grotesk/500.css";
-@import "@fontsource/space-grotesk/600.css";
-@import "@fontsource/space-grotesk/700.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Tokens
+   Tokens — light
    ───────────────────────────────────────────────────────────────────────── */
 :root {
-  --v-bg:        #0d0d10;
-  --v-surface:   #141418;
-  --v-surface2:  #1c1c22;
-  --v-surface3:  #222228;
-  --v-border:    #2a2a35;
-  --v-border-hi: #383848;
+  --v-page:       #ffffff;
+  --v-raised:     #f5f7f7;
+  --v-sunken:     #14181b;   /* code blocks stay dark in both themes */
+  --v-ink:        #10161a;
+  --v-ink-2:      #1b232a;
 
-  --v-cream:     #e8eaf0;
-  --v-text:      #c8cdd8;
-  --v-muted:     #6b7280;
-  --v-dim:       #3d4149;
+  --v-line:       #dde3e5;
+  --v-line-hi:    #c3cbcf;
 
-  --v-blue:      #3b82f6;
-  --v-blue-hi:   #60a5fa;
-  --v-blue-lo:   #1d4ed8;
-  --v-blue-dim:  rgba(59, 130, 246, 0.12);
+  --v-heading:    #10161a;
+  --v-body:       #3b454b;
+  --v-muted:      #66727a;
+  --v-faint:      #98a3aa;
 
-  --v-green:     #22c55e;
-  --v-green-hi:  #4ade80;
-  --v-green-lo:  #16a34a;
-  --v-green-dim: rgba(34, 197, 94, 0.08);
+  --v-accent:      #0d6e6b;
+  --v-accent-hi:   #0f8a86;
+  --v-accent-lo:   #094f4d;
+  --v-accent-wash: #e6f2f1;
 
-  --v-cyan:      #22d3ee;
+  --v-alpha:       #9a5b00;
+  --v-alpha-wash:  #fdf3e3;
+  --v-ok:          #16704a;
+  --v-ok-wash:     #e7f4ee;
+  --v-crit:        #a72020;
+  --v-planned:     #66727a;
 
-  --v-mono: 'JetBrains Mono', ui-monospace, monospace;
-  --v-sans: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --v-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --v-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-  color-scheme: dark;
+  color-scheme: light dark;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Tokens — dark
+   ───────────────────────────────────────────────────────────────────────── */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --v-page:       #0f1417;
+    --v-raised:     #151b1f;
+    --v-sunken:     #0a0e10;
+    --v-ink:        #0a0e10;
+    --v-ink-2:      #141b1f;
+
+    --v-line:       #232c31;
+    --v-line-hi:    #333f46;
+
+    --v-heading:    #e8edef;
+    --v-body:       #b9c3c8;
+    --v-muted:      #859399;
+    --v-faint:      #5d6b72;
+
+    --v-accent:      #2aa39e;
+    --v-accent-hi:   #45bdb7;
+    --v-accent-lo:   #1c7d79;
+    --v-accent-wash: #10262a;
+
+    --v-alpha:       #d99b3d;
+    --v-alpha-wash:  #2a2113;
+    --v-ok:          #4bb07f;
+    --v-ok-wash:     #12241c;
+    --v-crit:        #e06b6b;
+    --v-planned:     #859399;
+  }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -58,413 +97,266 @@
    ───────────────────────────────────────────────────────────────────────── */
 @layer base {
   *, *::before, *::after { box-sizing: border-box; }
-  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-  body {
-    background: var(--v-bg);
-    color: var(--v-text);
-    font-family: var(--v-sans);
-    font-size: 15px;
-    line-height: 1.6;
-    overflow-x: hidden;
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
   }
-  ::selection { background: var(--v-blue); color: var(--v-cream); }
+
+  body {
+    background: var(--v-page);
+    color: var(--v-body);
+    font-family: var(--v-sans);
+    font-size: 15.5px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+    /* A long unbroken token — a URL in prose, a package name — is the one
+       thing in this layout that can push a narrow viewport into horizontal
+       scroll. Break it rather than hiding the overflow, which would mask the
+       symptom and leave the text unreadable. Deliberately not applied to
+       .cmd, which scrolls its own commands intact. */
+    overflow-wrap: break-word;
+  }
 
   h1, h2, h3, h4 {
-    font-family: var(--v-sans);
-    color: var(--v-cream);
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    color: var(--v-heading);
+    font-weight: 600;
+    letter-spacing: -0.011em;
+    line-height: 1.25;
   }
+
   a { color: inherit; text-decoration: none; }
 
+  ::selection {
+    background: var(--v-accent);
+    color: #fff;
+  }
+
   :focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 1px var(--v-blue), 0 0 0 4px rgba(59,130,246,0.25);
+    outline: 2px solid var(--v-accent);
+    outline-offset: 2px;
+    border-radius: 2px;
   }
 
-  input, textarea, select, button {
+  input, textarea, select {
     font: inherit;
-    color: inherit;
-    background: var(--v-surface);
-    border: 1px solid var(--v-border);
+    color: var(--v-body);
+    background: var(--v-page);
+    border: 1px solid var(--v-line-hi);
+    border-radius: 3px;
   }
-  input::placeholder, textarea::placeholder { color: var(--v-dim); }
+  input::placeholder, textarea::placeholder { color: var(--v-faint); }
+  input:focus, textarea:focus { border-color: var(--v-accent); }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Logo — animated underline on .ee
+   Layout helpers
    ───────────────────────────────────────────────────────────────────────── */
-.logo-ee {
-  position: relative;
-  color: var(--v-green-hi);
+.wrap {
+  max-width: 1160px;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
 }
-.logo-ee::after {
-  content: '';
-  position: absolute; left: 0; right: 0; bottom: -2px;
-  height: 1px;
-  background: var(--v-green);
-  animation: lbar 3s ease-in-out infinite;
-}
-@keyframes lbar {
-  0%, 100% { opacity: 0.4; transform: scaleX(0.6); }
-  50%      { opacity: 1;   transform: scaleX(1);   }
+@media (min-width: 1024px) {
+  .wrap { padding-inline: 2.5rem; }
 }
 
-/* ─────────────────────────────────────────────────────────────────────────
-   Status pills (LED-prefixed rounded chips)
-   ───────────────────────────────────────────────────────────────────────── */
-.pill {
-  display: inline-flex; align-items: center; gap: 6px;
+.band { border-top: 1px solid var(--v-line); }
+.band-raised { background: var(--v-raised); }
+
+.eyebrow {
   font-family: var(--v-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.08em;
-  padding: 4px 10px;
-  border-radius: 20px;
+  font-size: 0.6875rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--v-muted);
+  font-weight: 500;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Status chips
+   Maturity is a fact about the software, so it gets one consistent visual
+   treatment everywhere it appears and never a decorative one.
+   ───────────────────────────────────────────────────────────────────────── */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-family: var(--v-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  padding: 0.15em 0.55em;
   border: 1px solid;
+  border-radius: 3px;
+  white-space: nowrap;
+  vertical-align: 0.05em;
+}
+.chip-alpha   { color: var(--v-alpha);   border-color: var(--v-alpha);   background: var(--v-alpha-wash); }
+.chip-ok      { color: var(--v-ok);      border-color: var(--v-ok);      background: var(--v-ok-wash); }
+.chip-planned { color: var(--v-planned); border-color: var(--v-line-hi); background: transparent; }
+.chip-accent  { color: var(--v-accent);  border-color: var(--v-accent);  background: var(--v-accent-wash); }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Buttons
+   ───────────────────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.55rem 1.1rem;
+  border-radius: 3px;
+  border: 1px solid transparent;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  cursor: pointer;
+}
+.btn-primary {
+  background: var(--v-accent);
+  border-color: var(--v-accent);
+  color: #fff;
+}
+.btn-primary:hover { background: var(--v-accent-hi); border-color: var(--v-accent-hi); }
+.btn-secondary {
+  background: transparent;
+  border-color: var(--v-line-hi);
+  color: var(--v-heading);
+}
+.btn-secondary:hover { border-color: var(--v-accent); color: var(--v-accent); }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Command block
+   Real commands, copyable, no typing animation. If a command appears on this
+   site it is one you can actually run.
+   ───────────────────────────────────────────────────────────────────────── */
+.cmd {
+  background: var(--v-sunken);
+  border: 1px solid #232c31;
+  border-radius: 4px;
+  font-family: var(--v-mono);
+  font-size: 0.8125rem;
+  line-height: 1.85;
+  color: #cbd5d8;
+  padding: 0.9rem 1.1rem;
+  overflow-x: auto;
+}
+.cmd .c-prompt  { color: #4bb07f; user-select: none; }
+.cmd .c-comment { color: #6b7a81; }
+.cmd .c-flag    { color: #45bdb7; }
+.cmd .c-out     { color: #8b979d; }
+.cmd .c-ok      { color: #4bb07f; }
+.cmd .c-warn    { color: #d99b3d; }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Data table — engine status, coverage, comparison
+   ───────────────────────────────────────────────────────────────────────── */
+.dtable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.dtable th {
+  text-align: left;
+  font-family: var(--v-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--v-muted);
+  font-weight: 500;
+  padding: 0.55rem 0.9rem;
+  border-bottom: 1px solid var(--v-line-hi);
   white-space: nowrap;
 }
-.pill-g { background: rgba(34,197,94,0.08);  border-color: rgba(34,197,94,0.25);  color: #4ade80; }
-.pill-b { background: rgba(59,130,246,0.10); border-color: rgba(59,130,246,0.30); color: #60a5fa; }
-.pill-c { background: rgba(34,211,238,0.07); border-color: rgba(34,211,238,0.20); color: #22d3ee; }
-.pill .pdot {
-  width: 5px; height: 5px; border-radius: 50%;
-  flex-shrink: 0;
+.dtable td {
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--v-line);
+  vertical-align: top;
+  color: var(--v-body);
 }
-.pill-g .pdot { background: #4ade80; animation: pulse 2s ease-in-out infinite; }
-.pill-b .pdot { background: #60a5fa; animation: pulse 1.6s ease-in-out infinite 0.4s; }
-.pill-c .pdot { background: #22d3ee; animation: pulse 2.2s ease-in-out infinite 0.8s; }
-
-@keyframes pulse {
-  0%, 100% { opacity: 0.3; }
-  50%      { opacity: 1;   }
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
-   Tile — lightweight panel primitive used outside the hero (engine cards,
-   sidebars, FAQ items). Family-related to mac-window but simpler chrome.
-   ───────────────────────────────────────────────────────────────────────── */
-.tile {
-  background: var(--v-surface);
-  border: 1px solid var(--v-border);
-  position: relative;
-  transition: border-color 0.18s ease;
-}
-.tile:hover { border-color: var(--v-blue); }
-.tile-bar {
-  border-bottom: 1px solid var(--v-border);
-  background: var(--v-surface2);
-  padding: 0.45rem 0.85rem;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
+.dtable tr:last-child td { border-bottom: 0; }
+.dtable .t-name {
   font-family: var(--v-mono);
-  font-size: 0.62rem;
-  color: var(--v-dim);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.tile-bar .dot {
-  width: 6px; height: 6px; border-radius: 999px;
-  background: var(--v-dim);
-}
-.tile-bar .dot-ok   { background: var(--v-green-hi); box-shadow: 0 0 6px rgba(74,222,128,0.6); }
-.tile-bar .dot-warn { background: #febc2e; }
-.tile-bar .dot-crit { background: #ff5f57; }
-.tile-bar .spacer   { flex: 1; }
-
-/* ─────────────────────────────────────────────────────────────────────────
-   Mac-style terminal window
-   ───────────────────────────────────────────────────────────────────────── */
-.mac-window {
-  background: var(--v-surface);
-  border: 1px solid var(--v-border);
-  border-radius: 12px;
-  overflow: hidden;
-}
-.mac-titlebar {
-  background: var(--v-surface2);
-  border-bottom: 1px solid var(--v-border);
-  padding: 0 1rem;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  position: relative;
-  border-radius: 12px 12px 0 0;
-}
-.mac-titlebar::after {
-  content: '';
-  position: absolute; left: 0; right: 0; bottom: 0;
-  height: 1px;
-  background: linear-gradient(90deg, var(--v-blue), var(--v-green));
-  opacity: 0.5;
-}
-
-.tls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.tl  {
-  width: 13px; height: 13px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  cursor: default;
-  transition: filter 0.15s;
-}
-.tl:hover { filter: brightness(1.15); }
-.tlc { background: #ff5f57; border: 1px solid #e0443e; }
-.tlm { background: #febc2e; border: 1px solid #d8a021; }
-.tlx { background: #28c840; border: 1px solid #1aab2a; }
-.tli {
-  opacity: 0;
-  font-size: 8px; font-weight: 900;
-  color: rgba(0,0,0,0.5);
-  font-family: var(--v-mono);
-  user-select: none;
-  transition: opacity 0.15s;
-}
-.tls:hover .tli { opacity: 1; }
-
-.tbc {
-  position: absolute; left: 50%; transform: translateX(-50%);
-  display: flex; align-items: center; gap: 0.5rem;
-  font-family: var(--v-mono);
-  font-size: 0.68rem;
-  color: var(--v-muted);
-  pointer-events: none;
-}
-.tbdot {
-  width: 5px; height: 5px; border-radius: 50%;
-  background: var(--v-green);
-  animation: pulse 2s ease-in-out infinite;
-}
-
-.mac-body {
-  padding: 1.25rem 1.5rem;
-  font-family: var(--v-mono);
-  font-size: 0.8rem;
-  line-height: 2;
-  background: var(--v-surface);
-}
-/* `.term-line` is the older alias from the original Terminal component;
-   `.tl2` is the design-reference name. They share the same animation so
-   either selector works inside any mac/terminal-style block. */
-.tl2,
-.term-line {
-  display: block;
-  opacity: 0;
-  animation: tlin 0.35s ease both;
-}
-@keyframes tlin {
-  from { opacity: 0; transform: translateY(2px); }
-  to   { opacity: 1; transform: none; }
-}
-
-.tp  { color: var(--v-blue-hi); }       /* prompt $ */
-.tc  { color: var(--v-cream); }         /* command */
-.tok { color: var(--v-green-hi); }      /* PASS / ✓ */
-.ti  { color: var(--v-cyan); }          /* info → */
-.td  { color: var(--v-dim); }           /* dim metadata */
-.tb  { color: var(--v-blue-hi); }       /* blue accent (▶ etc.) */
-
-/* `.cur` is the design-reference name; `.cursor` is the older alias from
-   the first Terminal component. Both render an identical blinking caret. */
-.cur,
-.cursor {
-  display: inline-block;
-  width: 0.5ch; height: 1em;
-  background: var(--v-blue-hi);
-  vertical-align: -0.1em;
-  margin-left: 0.1ch;
-  animation: cblink 1.05s steps(1) infinite;
-}
-@keyframes cblink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-
-.mac-sb {
-  background: var(--v-surface3);
-  border-top: 1px solid var(--v-border);
-  padding: 0.4rem 1.5rem;
-  display: flex;
-  gap: 1.5rem;
-  align-items: center;
-  font-family: var(--v-mono);
-  font-size: 0.62rem;
-  color: var(--v-dim);
-  letter-spacing: 0.06em;
-  border-radius: 0 0 12px 12px;
-}
-.sb-g { color: var(--v-green-hi); }
-.sb-b { color: var(--v-blue-hi); }
-.sb-sep { color: var(--v-border-hi); }
-
-/* ─────────────────────────────────────────────────────────────────────────
-   Pipeline section
-   ───────────────────────────────────────────────────────────────────────── */
-.pipeline { position: relative; }
-.pipeline::before {
-  content: '';
-  position: absolute;
-  top: 2rem;
-  left: 10%; right: 10%;
-  height: 1px;
-  background: linear-gradient(90deg, var(--v-blue-lo), var(--v-blue), var(--v-green));
-  z-index: 0;
-}
-.pipe-stage { position: relative; z-index: 1; padding: 0 1rem; text-align: center; }
-.pipe-node  {
-  width: 4rem; height: 4rem;
-  border: 1px solid var(--v-border-hi);
-  background: var(--v-surface);
-  display: flex; align-items: center; justify-content: center;
-  margin: 0 auto 1.25rem;
-  font-family: var(--v-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  color: var(--v-text);
-  transition: all 0.2s;
-}
-.pipe-node:hover, .pipe-node.active {
-  border-color: var(--v-blue);
-  background: var(--v-blue-dim);
-  color: var(--v-blue-hi);
-}
-.pipe-node.active {
-  box-shadow: inset 0 0 20px var(--v-blue-dim);
-}
-.pipe-name {
-  font-family: var(--v-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--v-muted);
-  margin-bottom: 0.5rem;
-}
-.pipe-desc {
-  font-size: 0.8rem;
-  color: var(--v-dim);
-  line-height: 1.5;
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
-   Section labels (// Architecture, // Demo, etc.)
-   `.sec-label` — auto-prefixes with `//` via ::before (use on new pages
-                  where the content is just the label name).
-   `.label`     — no prefix; legacy pages put `// ` literally in content.
-                  Visually identical otherwise.
-   ───────────────────────────────────────────────────────────────────────── */
-.sec-label,
-.label {
-  font-family: var(--v-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--v-blue);
-  display: inline-flex; align-items: center; gap: 0.5rem;
-}
-.sec-label::before {
-  content: '//';
-  color: var(--v-dim);
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
-   Hardware-asset compositing — desaturate + tint into the dark canvas
-   ───────────────────────────────────────────────────────────────────────── */
-.hw-asset {
-  filter: brightness(0.85) saturate(0.35) hue-rotate(200deg);
-  mix-blend-mode: screen;
-  color: var(--v-blue-hi);
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
-   Hero canvas backdrop
-   ───────────────────────────────────────────────────────────────────────── */
-.hero-scene { position: relative; overflow: hidden; }
-.hero-canvas {
-  position: absolute; inset: 0;
-  width: 100%; height: 100%;
-  z-index: 0;
-}
-.mist-bottom {
-  position: absolute; bottom: 0; left: 0; right: 0;
-  height: 160px;
-  background: linear-gradient(to top, var(--v-bg) 0%, transparent 100%);
-  z-index: 1;
-  pointer-events: none;
-}
-.hero-overlay { position: relative; z-index: 2; }
-
-/* ─────────────────────────────────────────────────────────────────────────
-   Buttons (primary blue, secondary green-outline)
-   ───────────────────────────────────────────────────────────────────────── */
-.btn-p {
-  display: inline-block;
-  font-family: var(--v-mono);
-  font-size: 0.78rem;
   font-weight: 500;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  padding: 0.75rem 1.75rem;
-  background: var(--v-blue);
-  color: #fff;
-  border: 1px solid var(--v-blue);
-  border-radius: 2px;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  color: var(--v-heading);
+  white-space: nowrap;
 }
-.btn-p:hover { background: var(--v-blue-hi); border-color: var(--v-blue-hi); }
-.btn-s {
-  display: inline-block;
-  font-family: var(--v-mono);
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  padding: 0.75rem 1.75rem;
-  background: transparent;
-  color: var(--v-green-hi);
-  border: 1px solid var(--v-green-lo);
-  border-radius: 2px;
-  cursor: pointer;
-  transition: all 0.15s;
+.table-scroll {
+  overflow-x: auto;
+  /* Keep the scrollbar from clipping a focus ring on the last cell. */
+  padding-bottom: 1px;
 }
-.btn-s:hover { background: var(--v-green-dim); }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Prose — used inside MDX/blog posts
+   Card
+   ───────────────────────────────────────────────────────────────────────── */
+.card {
+  background: var(--v-page);
+  border: 1px solid var(--v-line);
+  border-radius: 4px;
+  padding: 1.25rem 1.4rem;
+}
+.card-link { transition: border-color 0.14s ease; }
+.card-link:hover { border-color: var(--v-accent); }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Prose — legal pages, blog posts, long-form sections
    ───────────────────────────────────────────────────────────────────────── */
 .prose {
-  font-family: var(--v-sans);
-  font-size: 0.95rem;
-  line-height: 1.75;
-  color: var(--v-text);
-  max-width: 68ch;
+  max-width: 72ch;
+  color: var(--v-body);
 }
-.prose p { margin: 0 0 1.1em; }
-.prose strong { color: var(--v-cream); font-weight: 600; }
+.prose > * + * { margin-top: 1.05em; }
+.prose h2 {
+  font-size: 1.15rem;
+  margin-top: 2.4em;
+  margin-bottom: 0.15em;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid var(--v-line);
+}
+.prose h3 {
+  font-size: 1rem;
+  margin-top: 1.8em;
+  margin-bottom: 0.1em;
+}
+.prose ul, .prose ol { padding-left: 1.3em; }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li + li { margin-top: 0.4em; }
+.prose li::marker { color: var(--v-faint); }
+.prose strong { color: var(--v-heading); font-weight: 600; }
 .prose code {
   font-family: var(--v-mono);
   font-size: 0.86em;
-  background: var(--v-surface);
-  padding: 0.1em 0.4em;
-  border: 1px solid var(--v-border);
+  background: var(--v-raised);
+  border: 1px solid var(--v-line);
   border-radius: 3px;
-}
-.prose h2, .prose h3 {
-  margin-top: 2.4em;
-  margin-bottom: 0.6em;
+  padding: 0.08em 0.35em;
 }
 .prose a {
-  color: var(--v-blue-hi);
-  border-bottom: 1px solid color-mix(in oklab, var(--v-blue) 50%, transparent);
+  color: var(--v-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--v-line-hi);
 }
-.prose a:hover {
-  color: var(--v-cream);
-  border-bottom-color: var(--v-cream);
+.prose a:hover { text-decoration-color: var(--v-accent); }
+.prose table { width: 100%; border-collapse: collapse; font-size: 0.9em; }
+.prose th, .prose td {
+  border: 1px solid var(--v-line);
+  padding: 0.5em 0.7em;
+  text-align: left;
 }
+.prose th { background: var(--v-raised); font-weight: 600; color: var(--v-heading); }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Reduced-motion respect — global override
+   Reduced motion
    ───────────────────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
