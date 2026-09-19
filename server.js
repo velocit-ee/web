@@ -21,18 +21,26 @@ app.set('trust proxy', 1);
 
 // ── Security headers (Helmet) ────────────────────────────────────────────────
 // Astro builds inline tiny bootstrap scripts per page (waitlist + contact
-// forms) and self-hosts fonts. Drop the old fonts.googleapis.com / cdnjs
-// allowances since the rebuild doesn't load anything off-origin.
+// forms) and self-hosts fonts. The one off-origin load is Cloudflare
+// Turnstile, which both form pages embed: its script and its challenge iframe
+// must be allowed here or the widget never renders and, once
+// TURNSTILE_SECRET_KEY is set, every submission is rejected with 403 (W-01).
+// Keep this in step with site/public/_headers, which the Worker deployment
+// uses; test/csp.test.js fails the build when the two drift.
 app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc:  ["'self'"],
-      scriptSrc:   ["'self'", "'unsafe-inline'"],
+      scriptSrc:   ["'self'", "'unsafe-inline'", 'https://challenges.cloudflare.com'],
       styleSrc:    ["'self'", "'unsafe-inline'"],
       fontSrc:     ["'self'", 'data:'],
       imgSrc:      ["'self'", 'data:'],
       connectSrc:  ["'self'"],
+      frameSrc:    ['https://challenges.cloudflare.com'],
       frameAncestors: ["'none'"],
+      baseUri:     ["'self'"],
+      formAction:  ["'self'"],
+      objectSrc:   ["'none'"],
     },
   },
 }));
